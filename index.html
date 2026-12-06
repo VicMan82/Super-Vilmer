@@ -575,6 +575,27 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline
 #rain > *{position:absolute}
 /* the hint sits under the question, in the sky, so that Super-Vilmer and the monster stay in view */
 #hint{top:calc(var(--signb) + 8px);bottom:auto}
+.ravine .wv{animation:wv 2.6s linear infinite}
+@keyframes wv{to{transform:translateX(calc(-1 * var(--wq)))}}
+.target .blink{animation:blinkr 1.6s steps(2) infinite}
+/* ---------- life in the sky ---------- */
+.twk{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.85);opacity:.2;animation:twk 2.4s ease-in-out infinite;z-index:0;pointer-events:none}
+@keyframes twk{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+.hazeband{position:absolute;left:-30%;width:160%;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:screen;animation:hazedrift 16s ease-in-out infinite alternate}
+@keyframes hazedrift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+@media (prefers-reduced-motion:reduce){.hazeband,.twk{animation:none}}
+/* ---------- the cape: a gentle sway when he stands still; it streams out behind him and flaps when he moves ---------- */
+svg.vilmer .cape{animation:capeidle 3.2s ease-in-out infinite alternate}
+@keyframes capeidle{from{transform:rotate(-1.4deg) skewY(-.6deg)}to{transform:rotate(2.6deg) skewY(1.6deg)}}
+.walking svg.vilmer .cape{animation:capewalk .44s ease-in-out infinite}
+@keyframes capewalk{0%,100%{transform:rotate(8deg) skewY(2deg) scaleX(1.02)}35%{transform:rotate(15deg) skewY(7deg) scaleX(1.09)}70%{transform:rotate(6deg) skewY(-1deg) scaleX(1)}}
+.gait-run.walking svg.vilmer .cape,.gait-skate.walking svg.vilmer .cape,.riding svg.vilmer .cape,.gait-skip.walking svg.vilmer .cape{animation:caperun .26s ease-in-out infinite}
+@keyframes caperun{0%,100%{transform:rotate(19deg) skewY(5deg) scaleX(1.07)}50%{transform:rotate(27deg) skewY(11deg) scaleX(1.15)}}
+.gait-fly.walking svg.vilmer .cape,.jumping svg.vilmer .cape,.jet svg.vilmer .cape{animation:capejump .22s ease-in-out infinite alternate}
+@keyframes capejump{from{transform:rotate(22deg) skewY(6deg) scaleX(1.06)}to{transform:rotate(31deg) skewY(12deg) scaleX(1.14)}}
+.gait-sneak.walking svg.vilmer .cape{animation:capeidle 1.1s ease-in-out infinite alternate}
+.gait-robot.walking svg.vilmer .cape{animation:capeidle .4s steps(2) infinite alternate}
+.gait-hop.walking svg.vilmer .cape,.gait-strut.walking svg.vilmer .cape,.gait-march.walking svg.vilmer .cape{animation:capewalk .32s ease-in-out infinite}
 
 /* ---------- overlay ---------- */
 #over{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(4,10,18,.72);padding:16px}
@@ -714,6 +735,75 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- new kinds of questions: fractions, several boxes, numbers written under each other ---------- */
+#sign .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.72em}
+#sign .frac span:first-child{border-bottom:.09em solid currentColor;padding:0 .2em .05em}
+#sign .frac span:last-child{padding:.07em .2em 0}
+#sign .word{font-family:var(--body);font-weight:900;font-size:.42em;color:var(--muted)}
+#sign .eq.sub{font-size:clamp(26px,7vw,44px);margin-top:2px}
+#sign .box[data-b]{pointer-events:auto;cursor:pointer}
+#sign .box.act{border-style:solid;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(98,227,219,.3)}
+#sign .pic{display:flex;justify-content:center;margin:4px 0 0}
+#sign .pic svg{height:clamp(44px,9vh,84px);width:auto;max-width:min(78vw,420px)}
+#sign .q{max-width:min(84vw,460px)}
+#sign.tall{padding:3px 16px 10px}
+.colg{display:grid;grid-template-columns:.62em repeat(var(--n),1.14em);justify-content:center;align-items:center;gap:2px 4px;font-family:var(--display);font-size:clamp(28px,7.2vw,44px);line-height:1;font-variant-numeric:tabular-nums;margin-top:2px}
+.colg.mul{grid-template-columns:.62em repeat(var(--n),1.14em) 1em}
+.colg > span{display:grid;place-items:center;height:1.16em;position:relative}
+.colg .sg{color:var(--cyan)}
+.colg .d.xo{color:#9fb3c8}
+.colg .d.xo::after,.colg .t.xo::after{content:"";position:absolute;left:6%;right:6%;top:46%;height:.1em;background:var(--bad);transform:rotate(-28deg);border-radius:2px}
+.colg .t.xo::after{height:.16em}
+.colg .k,.colg .t{font-size:.58em;color:#ffd04d;align-self:end}
+.colg .t{height:1.5em;width:1.9em;justify-self:center}
+.colg .k{width:1.4em;height:1.4em;justify-self:center;border:2px dashed rgba(163,184,204,.65);border-radius:.3em;margin-bottom:.12em}
+.colg .k.f{border-style:solid;border-color:#ffd04d}
+.colg .k.m{align-self:center;margin:0 0 0 .3em}
+.colg .ln{grid-column:1/-1;height:3px;background:#f4f7fb;border-radius:2px;margin:1px 0 2px}
+.colg .a{border:3px dashed var(--cyan);border-radius:.2em;color:var(--nugget);height:1.22em}
+.colg .a.f{border-style:solid;border-color:var(--nugget)}
+.colg .a.act,.colg .k.act{border-style:solid;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(98,227,219,.3)}
+.colg .a.reveal{border-style:solid;border-color:var(--good);color:var(--good)}
+.colg [data-a],.colg [data-k],.colg [data-x],.colg [data-t]{pointer-events:auto;cursor:pointer}
+.colg [data-x]{border-radius:.2em;background:rgba(255,255,255,.08)}
+#sign.shake .colg .a{animation:shake .45s}
+.colg.mini{font-size:26px;gap:1px 3px}
+.colg.mini .a{border-width:2px}
+@media (max-height:520px) and (min-width:560px){
+  .colg{font-size:23px;gap:1px 3px}
+  .colg .a{border-width:2px}
+  .colg .ln{height:2px}
+  #sign .eq.sub{font-size:24px}
+  #sign .pic svg{height:40px}
+  .colg.mini{font-size:20px}
+  #sign.tall{padding:1px 12px 5px}
+  #sign .q{max-width:42vw}
+  #play.tallq #hint{top:50px;left:8px;right:calc(50% + 88px);bottom:6px;max-height:none;margin:0;align-content:flex-start}
+}
+
+/* ---------- the galaxies on the map ---------- */
+#galBack{margin:4px 0 8px;font-size:16px;padding:8px 16px}
+#map.galview #blixtBtn,#map.galview #route,#map.galview #galBack{display:none}
+#map:not(.galview) #nutBtn,#map:not(.galview) #gals{display:none}
+#gals{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0 0}
+.gal{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:8px 14px 8px 8px;border-radius:22px;background:var(--panel);border:2px solid var(--gc);box-shadow:0 5px 0 #0b2133}
+.gal{background:linear-gradient(120deg,var(--panel),color-mix(in srgb,var(--gc) 24%,#10283e));border-color:color-mix(in srgb,var(--gc) 60%,transparent)}
+.gal:active{transform:translateY(3px);box-shadow:0 2px 0 #0b2133}
+.gal > svg{width:clamp(84px,24vw,112px);height:auto;flex:none}
+.gal .gt{min-width:0}
+.gal b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(22px,6vw,28px);line-height:1.05;color:var(--gc)}
+.gal .skill{display:block;color:#dfe8f2;font-weight:900;font-size:15px;margin:2px 0 4px}
+.gal .prog{display:block;color:var(--muted);font-weight:900;font-size:14px;line-height:1.3}
+.gal .prog svg{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:2px}
+.gal.soon{opacity:.55}
+.nutbtn b{color:#e8b97a}
+.nutbtn.locked{opacity:.6}
+.nutbtn span{white-space:normal}
+@media (max-width:380px){.tiles .blixt b{font-size:17px}.tiles .blixt{gap:7px;padding-left:9px;padding-right:8px}}
+@media (max-width:430px){#mapTitle{font-size:17px!important}}
+#hardBox ol{padding-left:24px;margin:6px 0}
+@media (min-width:760px){#gals{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -768,7 +858,7 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
   <div class="hero-big" id="startHero"></div>
   <h1 class="title">Super-Vilmer</h1>
   <div class="subtitle">och nuggetplaneterna</div>
-  <p class="lead">Följ vägen genom rymden! Räkna rätt, så tar sig Super-Vilmer förbi rymdmonster, låsta dörrar och djupa raviner, hela vägen till Guldplaneten. Du har 20 sekunder på varje tal!</p>
+  <p class="lead">Följ vägarna genom galaxerna! Räkna rätt, så tar sig Super-Vilmer förbi rymdmonster, låsta dörrar och djupa raviner. Du har 40 sekunder på varje tal!</p>
   <button class="big-btn" id="go">Starta äventyret!</button>
   <div id="startNug"></div>
 </section>
@@ -776,20 +866,26 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
 <!-- MAP -->
 <section id="map" class="screen" aria-label="Rymdkartan">
   <div class="topbar">
-    <div class="who"><button id="mapHero" aria-label="Till startsidan"></button><h2>Rymdkartan</h2></div>
+    <div class="who"><button id="mapHero" aria-label="Till startsidan"></button><h2 id="mapTitle">Rymdkartan</h2></div>
     <span id="mapNug"></span>
   </div>
   <div class="scroll" id="mapScroll"><div class="col">
+    <button class="ghost-btn" id="galBack">‹ Alla galaxer</button>
     <div class="tiles">
       <button class="blixt" id="blixtBtn">
         <svg viewBox="0 0 24 24"><use href="#boltI"/></svg>
         <div><b>Blixtrunda</b><span id="blixtTxt">60 sekunder!</span></div>
+      </button>
+      <button class="blixt nutbtn" id="nutBtn">
+        <svg viewBox="0 0 40 40"><path d="M20 7V2" stroke="#4a2d12" stroke-width="3" stroke-linecap="round"/><path d="M7 18c0-8 5-12 13-12s13 4 13 12z" fill="#8a5a2b" stroke="#4a2d12" stroke-width="2"/><path d="M9 18h22c0 10-4 17-11 20C13 35 9 28 9 18z" fill="#dba660" stroke="#7a4a1a" stroke-width="2"/><path d="M14 22c0 5 2 9 5 11" stroke="#fff1c9" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+        <div><b>Nötplaneten</b><span id="nutTxt"></span></div>
       </button>
       <button class="blixt shopbtn" id="shopBtn">
         <svg viewBox="0 0 40 40"><use href="#coinI"/></svg>
         <div><b>Affären</b><span id="shopTxt"></span></div>
       </button>
     </div>
+    <div id="gals"></div>
     <div class="route" id="route"></div>
     <details class="parents">
       <summary>För vuxna: vad tränas och hur fungerar äventyret?</summary>
@@ -802,8 +898,15 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
         <li><b>Lika-planeten</b> – likhetstecknet (7 = 5 + __, 9 − __ = 3, __ − 3 = 5) och stämmer det?</li>
         <li><b>Nuggetstjärnan</b> – allt blandat.</li>
       </ul>
-      <p><b>Äventyret:</b> planeterna ligger längs en gemensam väg mot Guldplaneten, och varje planet är ett delmål. På planeten vandrar Super-Vilmer längs en stig med tio stopp: fem rymdmonster, fyra hinder (till exempel en låst dörr eller tullbom, en ravin eller slempöl, ett stenblock, isblock eller lådtorn, ett kraftfält, en laser eller ett spindelnät, en skattkista, godisautomat eller bur, en busplanet eller en sovande jätte) och sist planetens boss. Varje stopp är en uppgift, och rätt svar löser stoppet. Nästa planet låses upp när den förra är klarad. Guldplaneten öppnas när alla sju planeter har tre stjärnor, och då kommer finalen som ger gulddräkten.</p>
-      <p><b>20 sekunder per uppgift:</b> uppgiften visas när han har stannat, och då börjar klockan räkna ner. Ett rymdmonster kryper närmare och är framme efter exakt 20 sekunder. Vid andra hinder händer något annat tokigt när tiden är slut. Tar tiden slut räknas det som ett fel.</p>
+      <p><b>Stortalsgalaxen</b> tränar plus och minus med större tal: talet som saknas (12 = 7 + __), samma ental i högre tiotal (36 + 8, 41 − 4), tiotal och ental för sig (36 + 43, 58 − 30), minus i två steg (38 − 30 − 7), minus med tiotal och ental (96 − 37), hundratal (300 + 50 + 8) och uppställning med minnessiffra och växling. Talen ur matteboken kommer först, och sedan fyller spelet på med fler av samma sort.</p>
+      <p><b>Gångergalaxen</b> tränar multiplikation: från upprepad addition till gånger (3 + 3 + 3 + 3 = 4 · 3), en planet för varje tabell från 2 till 10 (hela tabellen, 0 till 10 gånger, och ibland åt andra hållet), uttryck där man räknar gånger först (3 · 2 + 5) och uppställning med minnessiffra (3 · 24 och 3 · 228).</p>
+      <p><b>Delagalaxen</b> tränar division: dela lika (12 nuggets till 3 monster), hur många påsar det blir (18 nuggets med 3 i varje), att skriva division med bråkstreck, att kontrollera med gånger (12/4 = 3 och 3 · 4 = 12), tabellerna 2–10 (välj en tabell i taget på Tabellplaneten) och division med rest (14/4 = 3 rest 2).</p>
+      <p><b>Flera svarsrutor:</b> en del uppgifter har två eller tre rutor. Tryck på en ruta för att skriva i den, eller tryck OK för att gå vidare till nästa. Svaret rättas när alla rutor är ifyllda.</p>
+      <p><b>Uppställning:</b> talen står under varandra och svaret fylls i en siffra i taget från höger. I plus kan minnessiffran skrivas i den lilla rutan ovanför (tryck på rutan). I minus växlar man genom att trycka på siffran till vänster: den stryks, och 10 dyker upp över nästa siffra. I gånger skrivs minnessiffran i rutan bredvid, som i boken. Kladdet rättas inte, bara svaret.</p>
+      <p><b>Nötplaneten:</b> spelet räknar vilka tal som blir fel, och slut på tid räknas som fel. Nötplaneten hämtar sina tio stopp bland de tal som har flest fel, från alla galaxer. Ett tal lämnar planeten när det har blivit rätt tre gånger i rad. Planeten öppnas när minst fem tal har blivit fel. Listan sparas i den här webbläsaren.</p>
+      <div id="hardBox"></div>
+      <p><b>Äventyret:</b> planeterna ligger längs en gemensam väg mot Guldplaneten, och varje planet är ett delmål. På planeten vandrar Super-Vilmer längs en stig med tio stopp: fem rymdmonster, fyra hinder (till exempel en låst dörr eller tullbom, en ravin eller slempöl, ett stenblock, isblock eller lådtorn, ett kraftfält, en laser eller ett spindelnät, en skattkista, godisautomat eller bur, en busplanet eller en sovande jätte) och sist planetens boss. Varje stopp är en uppgift, och rätt svar löser stoppet. Nästa planet låses upp när den förra är klarad. Guldplaneten öppnas när alla sju planeter i Nuggetgalaxen har tre stjärnor, och då kommer finalen som ger gulddräkten. Alla galaxer är öppna från början, och varje galax har en egen blixtrunda.</p>
+      <p><b>40 sekunder per uppgift:</b> uppgiften visas när han har stannat, och då börjar klockan räkna ner. Ett rymdmonster kryper närmare och är framme efter exakt 40 sekunder. Vid andra hinder händer något annat tokigt när tiden är slut. Tar tiden slut räknas det som ett fel. Uppgifter med två svarsrutor har 60 sekunder och uppställning 90 sekunder.</p>
       <p><b>Fel nöts in:</b> en uppgift som blev fel (fel svar eller slut på tid) kommer direkt igen tills den blir rätt. Första gången visas en ledtråd med bild, andra gången visas svaret, som han sedan skriver in. När den har blivit rätt kommer samma uppgift tillbaka som ett extra stopp, märkt REPRIS, efter två vanliga stopp. Blir den fel igen går den ett varv till. Reprisstoppen räknas inte in i de tio.</p>
       <p>Var femte rätt i rad blir det en MEGA-nugget. Tre stjärnor = alla rätt, två stjärnor = högst två fel. Allt sparas automatiskt i den här webbläsaren: stjärnor, nuggetpengar, köpta saker, blixtrekord och en påbörjad planet, som fortsätter där han slutade. Blixtrundan har ingen klocka per uppgift, bara de 60 sekunderna.</p>
       <p><b>Nuggetpengar:</b> alla rätt på en planet ger 10, ett fel 6, två eller tre fel 4, annars 2. En skattkista, godisautomat eller bur på vägen ger 1 extra. Kläder kostar 10, vanliga vapen 20, laservapen, bazooka och laserglasögon 30. Alla rätt ger fyrverkeri som växer för varje planet som klarats med alla rätt.</p>
@@ -952,17 +1055,19 @@ function balance(left, right) {
 }
 
 /* ================= problem generators ================= */
+const DOT = "·";
+const tokStr = t => (t && typeof t === "object" ? (t.f ? t.f.join("/") : t.w) : t === "\n" ? "|" : String(t));
 function mk(tokens, answer, tag, text, svg, kind = "num") {
-  return { tokens, answer, tag, text, svg, kind, key: tokens.join(" ") };
+  return { tokens, answer, tag, text, svg, kind, key: tokens.map(tokStr).join(" "), max: answer >= 100 ? 4 : answer >= 21 ? 3 : 2 };
 }
+// Builders are pure: the same arguments always give the same problem. That way a problem can be saved as its
+// recipe (p.src) and built again later, which is what the count of mistakes and Nötplaneten rely on.
+const B = {};
+function def(name, fn) { B[name] = (...a) => { const p = fn(...a); if (!p.src) p.src = [name, ...a]; return p; }; }
+function rebuild(src) { try { return src && B[src[0]] ? B[src[0]](...src.slice(1)) : null; } catch (e) { return null; } }
 
-function genKompis(sel) {
-  const N = sel === "alla" ? pick([5, 6, 7, 8, 9, 10]) : sel;
-  const a = Math.random() < 0.12 ? pick([0, N]) : rnd(1, N - 1);
-  const b = N - a;
-  const form = wpick([["a+?", 3], ["?+a", 2], ["n-a", 3], ["n-?", 1], ["a+b", 1]]);
-  const tag = `Talkompisar till ${N}`;
-  const per = 5;
+def("kompis", (N, a, form) => {
+  const b = N - a, tag = `Talkompisar till ${N}`, per = 5;
   switch (form) {
     case "a+?":
       return mk([a, "+", BOX, "=", N], b, tag, `${a} och hur många till blir ${N}? Räkna de tomma rutorna.`, vis([{ list: fill(a, "a", N, "e"), per }]));
@@ -975,56 +1080,63 @@ function genKompis(sel) {
     default:
       return mk([a, "+", b, "=", BOX], N, tag, `Räkna alla nuggets: ${a} gula och ${b} röda.`, vis([{ list: fill(a, "a", N, "b"), per }]));
   }
+});
+function genKompis(sel) {
+  const N = sel === "alla" ? pick([5, 6, 7, 8, 9, 10]) : sel;
+  const a = Math.random() < 0.12 ? pick([0, N]) : rnd(1, N - 1);
+  return B.kompis(N, a, wpick([["a+?", 3], ["?+a", 2], ["n-a", 3], ["n-?", 1], ["a+b", 1]]));
 }
 
-function genTvilling() {
-  const a = pick([2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10]);
-  const form = wpick([["plus", 45], ["minus", 35], ["find", 20]]);
+def("tvilling", (a, form) => {
   const row = code => ({ list: Array(a).fill(code), per: a, size: 28 });
   const tag = "Tvillingar";
   if (form === "plus") return mk([a, "+", a, "=", BOX], 2 * a, tag, `Två lika rader med ${a} i varje. Hur många är det tillsammans?`, vis([row("a"), row("a")], "col"));
   if (form === "minus") return mk([2 * a, MINUS, a, "=", BOX], a, tag, `Tänk tvilling: ${a} + ${a} = ${2 * a}. Ta bort den ena tvillingen. Vad är kvar?`, vis([row("a"), row("x")], "col"));
   return mk([BOX, "+", BOX, "=", 2 * a], a, tag, `Vilket tal plus sig självt blir ${2 * a}? Dela ${2 * a} i två lika rader.`, vis([row("a"), row("a")], "col"));
-}
+});
+const genTvilling = () => B.tvilling(pick([2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10]), wpick([["plus", 45], ["minus", 35], ["find", 20]]));
 
-function genNastan() {
-  const a = rnd(3, 9);
-  const [x, y] = order2(a, a + 1);
+def("nastan", (a, flip) => {
+  const [x, y] = flip ? [a + 1, a] : [a, a + 1];
   const rowA = { list: Array(a).fill("a"), per: a + 1, size: 28 };
   const rowB = { list: [...Array(a).fill("a"), "b"], per: a + 1, size: 28 };
   return mk([x, "+", y, "=", BOX], 2 * a + 1, "Nästan tvillingar",
     `Ta tvillingen: ${a} + ${a} = ${2 * a}. Sedan en till (den röda).`, vis([rowA, rowB], "col"));
-}
+});
+const genNastan = () => B.nastan(rnd(3, 9), rnd(0, 1));
 
-function genNio() {
-  const b = rnd(2, 9);
+def("nio", (b, form) => {   // form 0: 9 + □ = 9 + b, 1: 9 + b, 2: b + 9
   const tag = "Nio plus";
-  if (Math.random() < 0.22) {
+  if (form === 0) {
     return mk([9, "+", BOX, "=", 9 + b], b, tag,
       `9 + 1 = 10. Från 10 till ${9 + b} är det ${b - 1} till. Lägg ihop 1 och ${b - 1}.`,
       vis([{ list: [...Array(9).fill("a"), "e"], per: 5, label: "9 + 1 = 10" }]));
   }
-  const [x, y] = order2(9, b);
+  const [x, y] = form === 1 ? [9, b] : [b, 9];
   return mk([x, "+", y, "=", BOX], 9 + b, tag,
     `Låtsas att nian är en tia: 10 + ${b} = ${10 + b}. Ta sedan bort 1.`,
     vis([{ list: [...Array(9).fill("a"), "e"], per: 5, label: "9" }, { list: fill(b, "b", 10), per: 5, label: String(b) }]));
-}
+});
+const genNio = () => B.nio(rnd(2, 9), Math.random() < 0.22 ? 0 : rnd(1, 2));
 
-function genTio() {
-  if (Math.random() < 0.2) {
-    const a = rnd(1, 9);
-    return mk([a, "+", BOX, "=", 10], 10 - a, "Tiokompisar",
-      `${a} och hur många till blir 10? Räkna de tomma rutorna.`, vis([{ list: fill(a, "a", 10, "e"), per: 5 }]));
+def("tio", (big, small, flip) => {   // small 0: the ten-friend of big
+  if (!small) {
+    return mk([big, "+", BOX, "=", 10], 10 - big, "Tiokompisar",
+      `${big} och hur många till blir 10? Räkna de tomma rutorna.`, vis([{ list: fill(big, "a", 10, "e"), per: 5 }]));
   }
-  let big, small;
-  do { big = rnd(5, 9); small = rnd(2, 9); } while (big + small <= 10 || small > big);
   const f = 10 - big, rest = small - f;
-  const [x, y] = Math.random() < 0.7 ? [big, small] : [small, big];
+  const [x, y] = flip ? [small, big] : [big, small];
   const pre = x !== big ? `Börja med det största talet, ${big}. ` : "";
   return mk([x, "+", y, "=", BOX], big + small, "Gå via tio",
     `${pre}${big} behöver ${f} för att bli 10. Dela ${small} i ${f} och ${rest}. Sedan 10 + ${rest}.`,
     vis([{ list: [...Array(big).fill("a"), ...Array(f).fill("b")], per: 5, label: `${big} + ${f} = 10` },
          { list: fill(rest, "b", 10), per: 5, label: `${rest} till` }]));
+});
+function genTio() {
+  if (Math.random() < 0.2) return B.tio(rnd(1, 9), 0, 0);
+  let big, small;
+  do { big = rnd(5, 9); small = rnd(2, 9); } while (big + small <= 10 || small > big);
+  return B.tio(big, small, Math.random() < 0.7 ? 0 : 1);
 }
 
 function sides(tokens, answerShown) {
@@ -1033,10 +1145,8 @@ function sides(tokens, answerShown) {
   return [str(tokens.slice(0, i)), str(tokens.slice(i + 1))];
 }
 
-function genLika() {
-  const a = rnd(1, 9), b = rnd(1, 9), c = a + b;
-  const form = wpick([["c=a+?", 3], ["c=?+b", 2], ["?=a+b", 1], ["c-?=a", 3], ["?-a=b", 3], ["a=c-?", 2], ["both", 3], ["yn", 3]]);
-  const tag = "Likhetstecknet";
+def("lika", (form, a, b, d, e, f) => {
+  const c = a + b, tag = "Likhetstecknet";
   const done = (tokens, ans, text, kind) => {
     const [l, r] = sides(tokens);
     return mk(tokens, ans, tag, text, balance(l, r), kind);
@@ -1048,28 +1158,493 @@ function genLika() {
     case "c-?=a": return done([c, MINUS, BOX, "=", a], b, `${c} minus något blir ${a}. Tänk tvärtom: ${a} + ? = ${c}.`);
     case "?-a=b": return done([BOX, MINUS, a, "=", b], c, `Vilket tal minus ${a} blir ${b}? Tänk baklänges: ${b} + ${a}.`);
     case "a=c-?": return done([a, "=", c, MINUS, BOX], b, `${a} är lika mycket som ${c} minus något. Tänk: ${a} + ? = ${c}.`);
-    case "both": {
-      let d, tries = 0;
-      do { d = rnd(1, c - 1); tries++; } while ((d === a || d === b) && tries < 12 && c > 3);
+    case "both":
       return done([a, "+", b, "=", d, "+", BOX], c - d,
         `Båda sidor ska vara lika mycket. Vänster sida: ${a} + ${b} = ${c}. Vad plus ${d} blir också ${c}?`);
-    }
-    default: {
-      const truth = Math.random() < 0.5;
-      const style = rnd(0, 2);
+    default: {   // d: true or not (1/0), e: which way it is written, f: how far off a false one is
+      const truth = !!d;
       let tokens;
-      if (style === 0) tokens = [a, "+", b, "=", truth ? c : c + pick([-1, 1])];
-      else if (style === 1) tokens = [truth ? c : c + pick([-1, 1]), "=", a, "+", b];
+      if (e === 0) tokens = [a, "+", b, "=", truth ? c : c + f];
+      else if (e === 1) tokens = [truth ? c : c + f, "=", a, "+", b];
       else tokens = truth ? [a, "+", b, "=", b, "+", a] : [a, "+", b, "=", a, "+", b + 1];
-      const [l, r] = sides(tokens);
-      return mk(tokens, truth ? "ja" : "nej", tag,
-        `Räkna ut båda sidorna. Stämmer det bara om de är lika mycket.`, balance(l, r), "yn");
+      return done(tokens, truth ? "ja" : "nej", `Räkna ut båda sidorna. Stämmer det bara om de är lika mycket.`, "yn");
     }
   }
+});
+function genLika() {
+  const a = rnd(1, 9), b = rnd(1, 9), c = a + b;
+  const form = wpick([["c=a+?", 3], ["c=?+b", 2], ["?=a+b", 1], ["c-?=a", 3], ["?-a=b", 3], ["a=c-?", 2], ["both", 3], ["yn", 3]]);
+  if (form === "both") {
+    let d, tries = 0;
+    do { d = rnd(1, c - 1); tries++; } while ((d === a || d === b) && tries < 12 && c > 3);
+    return B.lika(form, a, b, d);
+  }
+  if (form === "yn") return B.lika(form, a, b, rnd(0, 1), rnd(0, 2), pick([-1, 1]));
+  return B.lika(form, a, b);
 }
 
 const MIXERS = [() => genKompis("alla"), genTvilling, genNastan, genNio, genTio, genLika];
 const genMix = () => pick(MIXERS)();
+
+/* ================= bigger numbers: pictures ================= */
+// hundreds are plates, tens are rods and ones are small cubes; gone = how many tens and ones are crossed out
+function blocks(n, gone = [0, 0]) {
+  const h = Math.floor(n / 100), t = Math.floor(n / 10) % 10, e = n % 10, H = 50;
+  let x = 0, out = "";
+  const cross = (x0, y0, w, hh) => `<path d="M${x0} ${y0}l${w} ${hh}M${x0 + w} ${y0}l${-w} ${hh}" stroke="#ff8b8b" stroke-width="2.6" stroke-linecap="round"/>`;
+  for (let i = 0; i < h; i++) {
+    out += `<rect x="${x}" y="0" width="${H}" height="${H}" rx="4" fill="#3d74ea" stroke="#cfe0ff" stroke-width="1.6"/><path d="${[1, 2, 3, 4].map(k => `M${x + k * 10} 1v${H - 2}M${x + 1} ${k * 10}h${H - 2}`).join("")}" stroke="#cfe0ff" stroke-width=".7" opacity=".55"/>`;
+    x += i < h - 1 ? 13 : H + 8;
+  }
+  for (let i = 0; i < t; i++) {
+    const g = i >= t - gone[0];
+    out += `<g${g ? ' opacity=".4"' : ""}><rect x="${x}" y="0" width="9" height="${H}" rx="2.5" fill="#f5ad3c" stroke="#a5611c" stroke-width="1.2"/><path d="${[1, 2, 3, 4].map(k => `M${x} ${k * 10}h9`).join("")}" stroke="#a5611c" stroke-width=".8"/></g>` + (g ? cross(x - 1, 14, 11, 22) : "");
+    x += 13;
+  }
+  if (t && e) x += 5;
+  for (let i = 0; i < e; i++) {
+    const cx = x + Math.floor(i / 5) * 13, cy = H - 9 - (i % 5) * 10.2, g = i >= e - gone[1];
+    out += `<rect x="${cx}" y="${cy.toFixed(1)}" width="9" height="9" rx="2" fill="#62e3db" stroke="#1b8f8a" stroke-width="1.2"${g ? ' opacity=".4"' : ""}/>` + (g ? cross(cx, cy, 9, 9) : "");
+  }
+  if (e) x += Math.ceil(e / 5) * 13;
+  return { out, W: Math.max(x - 4, 12), H };
+}
+// numbers as blocks side by side, with the signs between them: [36, "+", 43] or [{ n: 46, gone: [2, 0], label: "46 − 20" }]
+function blockPic(parts) {
+  let x = 0, out = "";
+  for (const p of parts) {
+    if (typeof p === "string") { out += `<text x="${x + 10}" y="36" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="28" fill="#62e3db">${p}</text>`; x += 32; continue; }
+    const o = typeof p === "number" ? { n: p } : p, b = blocks(o.n, o.gone), w = Math.max(b.W, 30);
+    out += `<g transform="translate(${x + (w - b.W) / 2} 0)">${b.out}</g><text x="${x + w / 2}" y="71" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#a3b8cc">${o.label != null ? o.label : o.n}</text>`;
+    x += w + 12;
+  }
+  return `<svg viewBox="-3 -3 ${x - 6} 80" xmlns="${SVGNS}">${out}</svg>`;
+}
+// hops along a number line, from the first number to the answer (to the left for minus). The answer itself is not shown.
+function jumpPic(start, steps) {
+  const n = steps.length, left = steps[0] < 0, gap = n > 1 ? 104 : 150, Wd = gap * n + 64, y = 76;
+  const xs = k => (left ? Wd - 32 - k * gap : 32 + k * gap);
+  const dot = (k, val, last) => `<circle cx="${xs(k)}" cy="${y}" r="6.5" fill="${last ? "#f5ad3c" : "#62e3db"}"/><text x="${xs(k)}" y="${y + 27}" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="21" fill="${last ? "#f5ad3c" : "#f4f7fb"}">${val}</text>`;
+  let v = start, out = `<path d="M8 ${y}H${Wd - 8}" stroke="#62e3db" stroke-width="3" stroke-linecap="round" opacity=".7"/>` + dot(0, v, false);
+  steps.forEach((s, k) => {
+    const x0 = xs(k), x1 = xs(k + 1), mx = (x0 + x1) / 2, d = left ? 1 : -1;
+    out += `<path d="M${x0} ${y - 9}Q${mx} ${y - 64} ${x1} ${y - 9}" fill="none" stroke="#f5ad3c" stroke-width="3" stroke-linecap="round"/><path d="M${x1} ${y - 9}l${d * 11} ${-2}M${x1} ${y - 9}l${d * 3} ${-11}" stroke="#f5ad3c" stroke-width="3" stroke-linecap="round"/>
+      <text x="${mx}" y="${y - 44}" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#ffd04d">${s < 0 ? MINUS : "+"}${Math.abs(s)}</text>`;
+    v += s; out += dot(k + 1, k === n - 1 ? "?" : v, k === n - 1);
+  });
+  return `<svg viewBox="0 0 ${Wd} 110" xmlns="${SVGNS}">${out}</svg>`;
+}
+
+/* ================= bigger numbers: the problems ================= */
+def("lucka", (N, a, form) => {   // form 0: a + □ = N, 1: N = a + □, 2: □ + a = N
+  const b = N - a, tag = N === 10 ? "Tiokompisar" : "Termen som fattas";
+  const tokens = form === 1 ? [N, "=", a, "+", BOX] : form === 2 ? [BOX, "+", a, "=", N] : [a, "+", BOX, "=", N];
+  const text = N > 10 && a < 10 && a + 10 > N
+    ? `Gå via 10: ${a} behöver ${10 - a} för att bli 10. Från 10 till ${N} är det ${N - 10} till. Lägg ihop ${10 - a} och ${N - 10}.`
+    : `${a} och hur många till blir ${N}? Räkna de tomma rutorna.`;
+  return mk(tokens, b, tag, text, vis([{ list: fill(a, "a", N, "e"), per: 5, size: N > 15 ? 26 : 30 }]));
+});
+def("hopp", (op, a, b) => {   // the same ones in a higher ten: 6 + 8, 16 + 8, 36 + 8
+  const plus = op === "+", e = a % 10, tag = "Samma ental, högre tiotal";
+  if (plus && e && e + b > 10) {
+    const f = 10 - e, rest = b - f, T = a + f;
+    return mk([a, "+", b, "=", BOX], a + b, tag, `Gå via ${T}: ${a} behöver ${f} för att bli ${T}. Dela ${b} i ${f} och ${rest}. Sedan ${T} + ${rest}.`, jumpPic(a, [f, rest]));
+  }
+  if (!plus && b > e) {
+    const T = a - e, rest = b - e;
+    return mk([a, MINUS, b, "=", BOX], a - b, tag, e ? `Gå via ${T}: ta först bort ${e}, då är du på ${T}. Ta sedan bort ${rest} till.` : `Ta ett av tiotalen: 10 − ${b} = ${10 - b}. Kvar av tiotalen är ${a - 10}. Lägg ihop dem.`, jumpPic(a, e ? [-e, -rest] : [-b]));
+  }
+  return mk([a, plus ? "+" : MINUS, b, "=", BOX], plus ? a + b : a - b, tag, `Tiotalen är kvar. Räkna bara entalen: ${e} ${plus ? "+" : MINUS} ${b}.`, jumpPic(a, [plus ? b : -b]));
+});
+def("tt", (op, a, b) => {   // two digits, tens and ones each for themselves
+  const plus = op === "+", ta = Math.floor(a / 10), ea = a % 10, tb = Math.floor(b / 10), eb = b % 10, tag = "Tiotal och ental";
+  if (plus) {
+    const text = !ta && !tb ? `Räkna entalen: ${ea} + ${eb}.`
+      : `Räkna tiotalen för sig: ${ta} + ${tb} tiotal. Räkna entalen för sig: ${ea} + ${eb}. Sätt sedan ihop dem.`;
+    return mk([a, "+", b, "=", BOX], a + b, tag, text, blockPic([a, "+", b]));
+  }
+  const text = !tb ? `Tiotalen är kvar. Ta bara bort entalen: ${ea} − ${eb}.`
+    : !eb ? `Ta bort ${tb} tiotal från ${ta} tiotal. Entalen är kvar.`
+    : `Ta bort tiotalen för sig: ${ta} − ${tb} tiotal. Ta bort entalen för sig: ${ea} − ${eb}. Sätt sedan ihop dem.`;
+  return mk([a, MINUS, b, "=", BOX], a - b, tag, text, blockPic([{ n: a, gone: [tb, eb], label: `${a} ${MINUS} ${b}` }]));
+});
+def("sub2", (a, b, c) => mk([a, MINUS, b, MINUS, c, "=", BOX], a - b - c, "Minus i två steg",
+  `Ta ett steg i taget. Först ${a} − ${b} = ${a - b}. Sedan ${a - b} − ${c}.`, jumpPic(a, [-b, -c])));
+def("subm", (a, b) => {   // take away the tens first and then the ones
+  const eb = b % 10, tb = b - eb, steps = [tb, eb].filter(Boolean).map(v => -v);
+  const text = tb && eb ? `Dela upp ${b} i ${tb} och ${eb}. Först ${a} − ${tb} = ${a - tb}. Sedan ${a - tb} − ${eb}.`
+    : tb ? `Ta bort ${tb / 10} tiotal från ${a}. Entalen är kvar.` : `Tiotalen är kvar. Ta bort ${eb} från ${a}.`;
+  return mk([a, MINUS, b, "=", BOX], a - b, "Minus med tiotal och ental", text, jumpPic(a, steps));
+});
+def("hundra", (h, t, e, form) => {   // form 0: 300 + 50 + 8 = □, 1: 358 = 300 + □ + 8
+  const N = h + t + e, parts = [h, t, e].filter(Boolean), tag = "Hundratal, tiotal och ental";
+  const say = `${h / 100} hundratal, ${t / 10} tiotal och ${e} ental`;
+  if (form === 1 && parts.length > 1) {
+    const tokens = [N, "=", parts[0], "+", BOX];
+    if (parts.length > 2) tokens.push("+", parts[2]);
+    return mk(tokens, parts[1], tag, `${N} är ${say}. Vilken del saknas?`, blockPic([N]));
+  }
+  const tokens = []; parts.forEach((v, i) => { if (i) tokens.push("+"); tokens.push(v); }); tokens.push("=", BOX);
+  const zero = !t ? " Det finns inga tiotal, så i mitten står en nolla." : !e ? " Det finns inga ental, så sist står en nolla." : "";
+  return mk(tokens, N, tag, `Det är ${say}. Skriv en siffra för varje: först hundratalen, sedan tiotalen och sist entalen.${zero}`, blockPic([{ n: N, label: "?" }]));
+});
+
+/* ---------- written methods: the numbers under each other, one digit at a time from the right ---------- */
+const digits = (v, n) => { const s = String(v); return Array.from({ length: n }, (_, i) => s[s.length - n + i] || ""); };
+// works the problem out the way it is done on paper. from = the leftmost column that is worked out (0 = all of it)
+function colSolve(p, from = 0) {
+  const n = p.n, num = v => digits(v, n).map(d => (d === "" ? 0 : +d));
+  const a = Array(n).fill(""), k = Array(n).fill(""), xd = Array(n).fill(false), xt = Array(n).fill(false);
+  let mem = "";
+  if (p.op === "+") {
+    const A = p.nums.map(num);
+    let c = 0;
+    for (let j = n - 1; j >= from; j--) { const s = A.reduce((t, r) => t + r[j], c); a[j] = String(s % 10); c = Math.floor(s / 10); if (c && j > 0) k[j - 1] = String(c); }
+  } else if (p.op === MINUS) {
+    const cur = num(p.nums[0]), sub = num(p.nums[1]);
+    const borrow = j => { const q = j - 1; if (cur[q] === 0) { borrow(q); xt[q] = true; } else xd[q] = true; cur[q]--; cur[j] += 10; };
+    for (let j = n - 1; j >= from; j--) { if (cur[j] < sub[j]) borrow(j); a[j] = String(cur[j] - sub[j]); }
+  } else {
+    const A = num(p.nums[1]), m = p.nums[0];
+    let c = 0;
+    for (let j = n - 1; j >= from; j--) { const s = A[j] * m + c; a[j] = String(s % 10); c = Math.floor(s / 10); if (c && j > 0) mem = String(c); }
+  }
+  if (!from) { const full = digits(p.answer, n); for (let j = 0; j < n; j++) a[j] = full[j]; }
+  return { a, k, xd, xt, mem };
+}
+// draws it. st = what is filled in (the player's own state, or a worked answer); o.live makes the cells tappable
+function colHTML(p, st, o = {}) {
+  const n = p.n, op = p.op, mult = op === DOT, live = !!o.live, rows = mult ? [p.nums[1], p.nums[0]] : p.nums;
+  let h = `<div class="colg${o.mini ? " mini" : ""}${mult ? " mul" : ""}" style="--n:${n}">`;
+  if (!mult) {   // the row on top: carries for plus, the tens you get from exchanging for minus
+    h += `<span></span>`;
+    for (let j = 0; j < n; j++) {
+      if (op === "+") h += j < n - 1 ? `<span class="k${live && st.on === "k" && st.kpos === j ? " act" : ""}${st.k[j] ? " f" : ""}"${live ? ` data-k="${j}"` : ""}>${st.k[j]}</span>` : `<span></span>`;
+      else h += j > 0 && (st.xd[j - 1] || st.xt[j - 1]) ? `<span class="t${st.xt[j] ? " xo" : ""}"${live && j < n - 1 ? ` data-t="${j}"` : ""}>10</span>` : `<span></span>`;
+    }
+  }
+  rows.forEach((v, r) => {
+    const last = r === rows.length - 1;
+    h += `<span class="sg">${last ? op : ""}</span>`;
+    digits(v, n).forEach((c, j) => {
+      const top = op === MINUS && r === 0;
+      h += `<span class="d${top && st.xd[j] ? " xo" : ""}"${live && top && j < n - 1 && c !== "" ? ` data-x="${j}"` : ""}>${c}</span>`;
+    });
+    if (mult) h += last ? `<span class="k m${live && st.on === "k" ? " act" : ""}${st.mem ? " f" : ""}"${live ? ' data-k="0"' : ""}>${st.mem}</span>` : `<span></span>`;
+  });
+  h += `<i class="ln"></i><span class="sg"></span>`;
+  for (let j = 0; j < n; j++) h += `<span class="a${live && st.on === "a" && st.pos === j ? " act" : ""}${st.a[j] !== "" ? " f" : ""}${o.reveal ? " reveal" : ""}"${live ? ` data-a="${j}"` : ""}>${st.a[j]}</span>`;
+  return h + (mult ? `<span></span>` : "") + `</div>`;
+}
+const colState = p => ({ a: Array(p.n).fill(""), k: Array(p.n).fill(""), xd: Array(p.n).fill(false), xt: Array(p.n).fill(false), mem: "", pos: p.n - 1, on: "a", kpos: 0 });
+// a ten can only be crossed out where there is one
+function colNorm(c) { for (let j = 0; j < c.xt.length; j++) if (!(j > 0 && (c.xd[j - 1] || c.xt[j - 1]))) c.xt[j] = false; }
+// the hint: first only the ones, then the whole thing worked out
+function colHint(p, reveal) {
+  const n = p.n, one = v => +(digits(v, n)[n - 1] || 0);
+  if (reveal) return { pic: colHTML(p, colSolve(p), { mini: true }), text: `Så här ser det ut när allt är uträknat. Skriv in ${p.answer}, en siffra i taget från höger, och tryck OK!` };
+  const pic = colHTML(p, colSolve(p, n - 1), { mini: true });
+  if (p.op === "+") {
+    const list = p.nums.map(one), s = list.reduce((x, y) => x + y, 0);
+    return { pic, text: `Börja med entalen längst till höger: ${list.join(" + ")} = ${s}. ${s >= 10 ? `Skriv ${s % 10} under strecket och ${Math.floor(s / 10)} som minnessiffra ovanför tiotalen (tryck på den lilla rutan).` : `Skriv ${s} under strecket.`} Fortsätt sedan med tiotalen.` };
+  }
+  if (p.op === MINUS) {
+    const x = one(p.nums[0]), y = one(p.nums[1]), top = digits(p.nums[0], n);
+    if (x >= y) return { pic, text: `Börja med entalen längst till höger: ${x} − ${y} = ${x - y}. Fortsätt sedan med tiotalen. Räcker de inte? Tryck på siffran till vänster, så stryks den och du får 10 till.` };
+    if (+top[n - 2] > 0) return { pic, text: `Börja med entalen: ${x} − ${y} går inte. Växla ett tiotal: tryck på ${top[n - 2]}:an, så stryks den och entalen får 10 till. ${x + 10} − ${y} = ${x + 10 - y}. Fortsätt sedan med tiotalen.` };
+    return { pic, text: `Entalen räcker inte, och det finns inga tiotal att växla. Växla först ett hundratal till 10 tiotal (tryck på ${top[n - 3]}:an). Växla sedan ett av tiotalen till 10 ental (tryck på 10:an). ${x + 10} − ${y} = ${x + 10 - y}.` };
+  }
+  const m = p.nums[0], x = one(p.nums[1]), s = m * x;
+  return { pic, text: `Börja med entalen: ${m} · ${x} = ${s}. ${s >= 10 ? `Skriv ${s % 10} under strecket och ${Math.floor(s / 10)} som minnessiffra i rutan bredvid.` : `Skriv ${s} under strecket.`} Gå sedan vidare till tiotalen${s >= 10 ? " och lägg till minnessiffran" : ""}.` };
+}
+def("col", (op, ...nums) => {
+  const ans = op === "+" ? nums.reduce((s, v) => s + v, 0) : op === MINUS ? nums[0] - nums[1] : nums[0] * nums[1];
+  const tokens = []; nums.forEach((v, i) => { if (i) tokens.push(op); tokens.push(v); }); tokens.push("=", BOX);
+  const p = mk(tokens, ans, op === "+" ? "Uppställning plus" : op === MINUS ? "Uppställning minus" : "Uppställning gånger", "", "", "col");
+  p.op = op; p.nums = nums; p.time = 90000;
+  p.n = Math.max(String(ans).length, ...(op === DOT ? [String(nums[1]).length] : nums.map(v => String(v).length)));
+  p.hint = reveal => colHint(p, reveal);
+  return p;
+});
+
+/* ---------- which problem comes next ---------- */
+// The tasks from the book, as recipes. They come before anything else, in a new order every time round.
+const BOOK = {
+  luck: [...[4, 1, 8, 6].map(a => ["lucka", 10, a, 0]), ...[11, 12, 13, 14, 15].flatMap(N => [7, 9, 5, 8, 6].map(a => ["lucka", N, a, 1]))],
+  tiohopp: [[6, 8], [16, 8], [36, 8], [7, 9], [17, 9], [27, 9]].map(([a, b]) => ["hopp", "+", a, b]).concat([[11, 4], [21, 4], [41, 4], [12, 5], [32, 5], [42, 5]].map(([a, b]) => ["hopp", MINUS, a, b])),
+  tiotal: [[4, 3], [31, 3], [51, 21], [36, 43], [24, 53], [51, 41], [20, 2], [19, 10], [17, 50], [54, 40], [26, 2], [30, 2]].map(([a, b]) => ["tt", "+", a, b])
+    .concat([[18, 3], [27, 5], [36, 6], [48, 7], [59, 4], [23, 10], [46, 20], [58, 30], [73, 20], [85, 10]].map(([a, b]) => ["tt", MINUS, a, b])),
+  tvasteg: [[38, 30, 7], [64, 20, 1], [40, 20, 2], [70, 10, 5], [37, 10, 4], [99, 30, 6], [56, 50, 1], [99, 30, 2], [83, 10, 3], [32, 20, 3], [92, 10, 3], [51, 10, 5], [59, 30, 6], [61, 50, 2]].map(v => ["sub2", ...v]),
+  vaxling: [[23, 10], [23, 12], [23, 14], [96, 30], [96, 34], [96, 37], [85, 20], [85, 24], [85, 28], [79, 60], [79, 66], [79, 71]].map(v => ["subm", ...v]),
+  hundra: [[200, 40, 0], [400, 60, 0], [700, 0, 6], [900, 0, 1], [100, 20, 5], [300, 50, 8], [800, 90, 1], [900, 10, 8]].map(v => ["hundra", ...v, 0]),
+};
+const DECK = {};
+function fromBook(id, more, share = 0.7) {
+  const list = BOOK[id];
+  if (list && Math.random() < share) {
+    let d = DECK[id];
+    if (!d || !d.length) d = DECK[id] = shuffle(list.slice());
+    const p = rebuild(d.pop());
+    if (p) return p;
+  }
+  return more();
+}
+// a made-up problem of a kind where the same numbers hardly ever come back: its mistakes are counted for the kind
+function ofKind(p, label, id, ...args) { p.sk = label; p.src = ["@", id, ...args]; return p; }
+const MORE = {
+  luck() {
+    const N = rnd(10, 18), a = rnd(Math.max(1, N - 10), Math.min(10, N - 1));
+    return B.lucka(N, a, rnd(0, 2));
+  },
+  tiohopp() {
+    if (Math.random() < 0.5) { const e = rnd(2, 9), b = rnd(11 - e, 9); return B.hopp("+", rnd(0, 8) * 10 + e, b); }
+    const e = rnd(0, 8), b = rnd(e + 1, 9); return B.hopp(MINUS, rnd(1, 9) * 10 + e, b);
+  },
+  tiotal() {
+    if (Math.random() < 0.5) { const ta = rnd(1, 8), ea = rnd(0, 9), eb = rnd(0, 9 - ea), tb = rnd(eb ? 0 : 1, 9 - ta); return B.tt("+", ta * 10 + ea, tb * 10 + eb); }
+    const ta = rnd(1, 9), ea = rnd(0, 9), a = ta * 10 + ea, b = rnd(0, ta) * 10 + rnd(0, ea);
+    return b > 0 && b < a ? B.tt(MINUS, a, b) : B.tt(MINUS, a, ta > 1 ? 10 : rnd(1, Math.max(1, ea)));
+  },
+  tvasteg() {
+    const a = rnd(31, 99), b = rnd(1, Math.floor((a - 1) / 10)) * 10, c = rnd(1, Math.min(9, a - b));
+    return B.sub2(a, b, c);
+  },
+  vaxling() {
+    const ta = rnd(2, 9), ea = rnd(0, 8), a = ta * 10 + ea;
+    if (Math.random() < 0.75) return B.subm(a, rnd(1, ta - 1) * 10 + rnd(ea + 1, 9));
+    return B.subm(a, rnd(1, ea ? ta : ta - 1) * 10 + (ea ? rnd(0, ea - 1) : 0));
+  },
+  hundra() {
+    const h = rnd(1, 9) * 100, t = rnd(0, 9) * 10, e = rnd(0, 9);
+    if (!t && !e) return B.hundra(h, rnd(1, 9) * 10, e, 0);
+    return B.hundra(h, t, e, t && Math.random() < 0.3 ? 1 : 0);
+  },
+  // plus with carrying: easier at the start of a planet, and then three numbers
+  uppplus(lv = S.fed, kind) {   // kind 1 or 0 asks for three numbers or two, whatever the level
+    for (let g = 0; g < 200; g++) {
+      const three = kind != null ? !!kind : lv >= 5 && Math.random() < 0.6, big = lv >= 2;
+      const nums = [big ? rnd(104, 689) : rnd(14, 79), lv >= 3 ? rnd(104, 289) : rnd(13, 89)];
+      if (three) nums.push(rnd(11, 199));
+      const p = B.col("+", ...nums), s = colSolve(p);
+      if (p.answer <= 999 && s.k.some(Boolean)) return ofKind(p, three ? "Uppställning plus med tre tal" : "Uppställning plus med minnessiffra", "uppplus", three ? 9 : big ? 3 : 0, three ? 1 : 0);
+    }
+    return B.col("+", 263, 38, 101);
+  },
+  // minus with exchanging: now and then there are no tens to exchange
+  uppminus(lv = S.fed, kind) {   // kind 1 or 0 asks for a zero to exchange across, or not
+    for (let g = 0; g < 300; g++) {
+      const zero = kind != null ? !!kind : lv >= 4 && Math.random() < 0.4, big = lv >= 2 || zero;
+      let a = big ? rnd(201, 989) : rnd(41, 98);
+      if (zero) a = Math.floor(a / 100) * 100 + rnd(0, 8);
+      const b = big ? rnd(lv >= 6 ? 104 : 14, Math.min(a - 1, 689)) : rnd(13, a - 1);
+      if (b >= a) continue;
+      const p = B.col(MINUS, a, b), s = colSolve(p), cross = s.xd.some(Boolean), over = s.xt.some(Boolean);
+      if (zero ? over : cross && !over) return ofKind(p, over ? "Uppställning minus, växla över noll" : "Uppställning minus med växling", "uppminus", over ? 9 : big ? 3 : 0, over ? 1 : 0);
+    }
+    return B.col(MINUS, 215, 198);
+  },
+};
+B["@"] = (id, ...a) => MORE[id](...a);
+const gen = id => () => fromBook(id, MORE[id]);
+const STOR_HEAD = ["luck", "tiohopp", "tiotal", "tvasteg", "vaxling", "hundra"];
+const genStorMix = () => (Math.random() < 0.26 ? MORE[pick(["uppplus", "uppminus"])](rnd(0, 9)) : gen(pick(STOR_HEAD))());
+const genStorBlixt = () => gen(pick(STOR_HEAD))();
+
+/* ================= multiplication ================= */
+// k bags with m nuggets in each, and some loose ones after them. o.per = how many in a row inside a bag
+function bagsPic(k, m, loose = 0, o = {}) {
+  const s = o.s || 17, per = o.per || (m <= 3 ? Math.max(1, m) : m <= 6 ? 3 : m <= 8 ? 4 : 5), rows = Math.max(1, Math.ceil(m / per)), rh = s * 0.85 + 2;
+  const bw = per * s + 10, bh = rows * rh + 9;
+  let x = 0, out = "";
+  for (let i = 0; i < k; i++) {
+    out += `<rect x="${x + 1}" y="1" width="${bw}" height="${bh}" rx="9" fill="rgba(255,255,255,.09)" stroke="#62e3db" stroke-width="2"/>`;
+    for (let j = 0; j < m; j++) out += NUGUSE(x + 6 + (j % per) * s, 6 + Math.floor(j / per) * rh, s - 2, "a");
+    x += bw + 7;
+  }
+  for (let j = 0; j < loose; j++) out += NUGUSE(x + 2 + Math.floor(j / rows) * s, 6 + (j % rows) * rh, s - 2, "b");
+  if (loose) x += Math.ceil(loose / rows) * s + 6;
+  return `<svg viewBox="0 0 ${Math.max(x - 4, 20)} ${bh + 2}" xmlns="${SVGNS}">${out}</svg>`;
+}
+// a rows of b nuggets; from row "split" on they are red, to show how a hard fact is made of two easier ones
+function arrayPic(a, b, split = 99) {
+  const size = Math.max(a, b) > 7 ? 17 : Math.max(a, b) > 5 ? 22 : 27;
+  return vis(Array.from({ length: a }, (_, r) => ({ list: Array(b).fill(r >= split ? "b" : "a"), per: b, size })), "col");
+}
+const times = (v, n) => Array.from({ length: n }, () => v).flatMap((x, i) => (i ? ["+", x] : [x]));
+
+def("upprepa", (k, m, form) => {   // from plus to times. form 0: m + m + m = □, 1: k · m = □ with bags to look at, 2: m + m + m = □ · m
+  const tag = "Från plus till gånger", sum = times(m, k);
+  if (form === 2) return mk([...sum, "=", BOX, DOT, m], k, tag, `Räkna hur många gånger ${m} står i additionen. Lika många rader finns i bilden. Så många ${m}:or är det.`, arrayPic(k, m));
+  if (form === 1) {
+    const p = mk([k, DOT, m, "=", BOX], k * m, tag, `${k} · ${m} betyder ${k} påsar med ${m} i varje: ${sum.join(" ")}. Räkna ihop dem.`, arrayPic(k, m));
+    p.q = `${k} påsar med ${m} nuggets i varje`; p.pic = bagsPic(k, m);
+    return p;
+  }
+  const steps = Array.from({ length: k - 1 }, (_, i) => (i + 1) * m).join(", ");
+  return mk([...sum, "=", BOX], k * m, tag, `Det är ${k} stycken ${m}:or, alltså ${k} · ${m}. Räkna ${m} i taget: ${steps} och så en gång till.`, arrayPic(k, m));
+});
+def("mul", (a, b) => {   // the tables, written as in the book: 7 · 8
+  const tag = `${b}:ans tabell`, tok = [a, DOT, b, "=", BOX];
+  if (!a || !b) return mk(tok, 0, tag, `Noll gånger något är alltid noll. ${a ? `${a} påsar med 0 i varje` : `0 påsar med ${b} i varje`} blir ingenting.`, a ? bagsPic(a, 0, 0, { per: 2 }) : vis([{ list: fill(0, "a", Math.max(b, 2), "e"), per: Math.max(b, 2) }]));
+  if (a === 1 || b === 1) return mk(tok, a * b, tag, `Ett gånger ett tal är talet självt: ${a === 1 ? `en enda påse med ${b}` : `${a} påsar med 1 i varje`}.`, arrayPic(a, b));
+  if (a === 10 || b === 10) return mk(tok, a * b, tag, `Gånger 10: ${a === 10 ? b : a} tiotal. Skriv talet och sätt en nolla efter.`, arrayPic(a, b));
+  if (a > 5) return mk(tok, a * b, tag, `Dela upp det i två lättare: 5 · ${b} = ${5 * b} och ${a - 5} · ${b} = ${(a - 5) * b}. Lägg ihop ${5 * b} och ${(a - 5) * b}.`, arrayPic(a, b, 5));
+  const steps = Array.from({ length: a - 1 }, (_, i) => (i + 1) * b).join(", ");
+  return mk(tok, a * b, tag, `${a} · ${b} betyder ${a} rader med ${b} i varje. Räkna ${b} i taget: ${steps} och så en gång till.`, arrayPic(a, b));
+});
+def("uttryck", (a, b, c, form) => {   // form 0: a · b + c, 1: the same with bags to look at, 2: a · b − c
+  const minus = form === 2, tag = "Gånger först", ab = a * b;
+  const p = mk([a, DOT, b, minus ? MINUS : "+", c, "=", BOX], minus ? ab - c : ab + c, tag,
+    `Räkna alltid gånger först: ${a} · ${b} = ${ab}. Sedan ${minus ? "minus" : "plus"}: ${ab} ${minus ? MINUS : "+"} ${c}.`, bagsPic(a, b, minus ? 0 : c));
+  if (form === 1) { p.q = `${a} påsar med ${b} nuggets i varje, och ${c} ${c === 1 ? "lös" : "lösa"}`; p.pic = bagsPic(a, b, c); }
+  return p;
+});
+Object.assign(BOOK, {
+  hopp2: [["upprepa", 4, 3, 0], ["upprepa", 4, 3, 1], ["upprepa", 4, 3, 2]],
+  uttryck: [[2, 3, 2], [2, 4, 3], [3, 3, 1], [2, 5, 3], [3, 2, 5]].map(v => ["uttryck", ...v, 0]).concat([[3, 4, 1], [2, 4, 3], [4, 4, 2]].map(v => ["uttryck", ...v, 1])),
+  uppg2: [[3, 24], [2, 27], [4, 16], [3, 26], [3, 28], [7, 12], [3, 29]].map(v => ["col", DOT, ...v]),
+  uppg3: [[3, 228], [4, 116], [2, 227], [3, 128], [3, 315], [2, 439], [4, 218], [6, 114], [3, 205], [2, 361], [2, 428], [5, 112]].map(v => ["col", DOT, ...v]),
+});
+for (let n = 2; n <= 10; n++) BOOK["tab" + n] = Array.from({ length: 11 }, (_, k) => ["mul", k, n]);   // the table page of the book: 0 · n to 10 · n
+Object.assign(MORE, {
+  hopp2() {
+    const m = pick([2, 2, 3, 3, 4, 5, 5, 10]), k = rnd(2, m === 10 ? 4 : 5);
+    return B.upprepa(k, m, m === 10 ? pick([0, 2]) : wpick([[0, 4], [1, 4], [2, 2]]));
+  },
+  uttryck() {
+    const a = rnd(2, 5), b = rnd(2, a > 3 ? 5 : 6);
+    if (Math.random() < 0.3) return B.uttryck(a, b, rnd(1, Math.min(9, a * b - 1)), 2);
+    return B.uttryck(a, b, rnd(1, 6), Math.random() < 0.4 ? 1 : 0);
+  },
+  uppg2(lv = S.fed, kind) {   // kind 1 or 0 asks for an answer over a hundred, or under
+    for (let g = 0; g < 300; g++) {
+      const big = kind != null ? !!kind : lv >= 6 && Math.random() < 0.5, m = rnd(2, big ? 8 : 6), n = rnd(12, 49), p = B.col(DOT, m, n);
+      if (colSolve(p).mem && (big ? p.answer > 99 && p.answer < 300 : p.answer < 100)) return ofKind(p, "Uppställning gånger med tvåsiffrigt tal", "uppg2", big ? 9 : 0, big ? 1 : 0);
+    }
+    return B.col(DOT, 3, 24);
+  },
+  uppg3(lv = S.fed) {
+    for (let g = 0; g < 300; g++) {
+      const m = rnd(2, lv >= 5 ? 7 : 4), n = rnd(104, 489), p = B.col(DOT, m, n);
+      if (colSolve(p).mem && p.answer <= 999) return ofKind(p, "Uppställning gånger med tresiffrigt tal", "uppg3", lv >= 5 ? 9 : 0);
+    }
+    return B.col(DOT, 3, 228);
+  },
+});
+// one table: all eleven rows of it before any comes again, now and then the other way round (8 · 7 for 7 · 8)
+const genTab = n => () => fromBook("tab" + n, () => B.mul(n, rnd(2, 10)), 0.78);
+const anyTab = () => (Math.random() < 0.75 ? B.mul(rnd(2, 10), rnd(2, 10)) : B.mul(rnd(0, 10), rnd(2, 10)));
+const genGangerBlixt = () => (Math.random() < 0.8 ? anyTab() : B.uttryck(rnd(2, 5), rnd(2, 5), rnd(1, 6), 0));
+const genGangerMix = () => wpick([[anyTab, 50], [gen("uttryck"), 18], [gen("hopp2"), 10], [() => fromBook("uppg2", () => MORE.uppg2(rnd(0, 9)), 0.5), 11], [() => fromBook("uppg3", () => MORE.uppg3(rnd(0, 9)), 0.5), 11]])();
+const mulProbe = () => B.col(DOT, 3, 228), bagProbe = () => B.uttryck(4, 4, 2, 1);
+const TABS = [[2, "Tvåans", "#5fd0ff", "nio", 8, "bands"], [5, "Femmans", "#ffb347", "mix", -14, "land"], [10, "Tians", "#b6e35e", "lika", 18, "tech"], [3, "Treans", "#ff8fb8", "tvilling", -16, "swirl"], [4, "Fyrans", "#7fe0c4", "kompis", -22, "land"],
+  [6, "Sexans", "#c9a0ff", "tio", 12, "craters"], [7, "Sjuans", "#ff8a5c", "nastan", 14, "bands"], [8, "Åttans", "#6aa8ff", "blixt", 150, "swirl"], [9, "Nians", "#ffd04d", "mix", 40, "craters"]];
+const GANGER = [
+  { id: "hopp2", name: "Hopplaneten", skill: "Från plus till gånger", color: "#ff9ecb", hue: 330, moons: 1, surf: "land", theme: ["tvilling", 40], gen: gen("hopp2"), probe: () => B.upprepa(5, 5, 1) },
+  ...TABS.map(([n, nm, color, base, deg, surf], i) => ({ id: "tab" + n, name: `${nm} planet`, skill: `${n}:ans tabell`, color, hue: null, ring: i % 3 === 1, moons: i % 3 === 2 ? 1 : 0, surf, theme: [base, deg], gen: genTab(n) })),
+  { id: "uttryck", name: "Uttrycksplaneten", skill: "Gånger först, sedan plus eller minus", color: "#62e3db", hue: 176, moons: 2, surf: "tech", theme: ["tio", -70], gen: gen("uttryck"), probe: bagProbe },
+  { id: "uppg2", name: "Gånger-tornet", skill: "Uppställning gånger med minnessiffra", color: "#ffb56e", hue: 28, ring: true, surf: "tech", theme: ["nastan", -30], gen: () => fromBook("uppg2", MORE.uppg2, 0.65), probe: mulProbe },
+  { id: "uppg3", name: "Stora gånger-tornet", skill: "Uppställning gånger med tresiffriga tal", color: "#ff6fa8", hue: 338, surf: "tech", theme: ["tio", 60], gen: () => fromBook("uppg3", MORE.uppg3, 0.65), probe: mulProbe },
+  { id: "gangstj", name: "Gångerstjärnan", skill: "Allt blandat", color: "#ff9ecb", hue: null, nugget: true, theme: ["tvilling", 0], gen: genGangerMix, probe: mulProbe },
+];
+
+/* ================= division ================= */
+const mkM = (tokens, answers, tag, text, svg) => { const p = mk(tokens, answers[0], tag, text, svg, "multi"); p.answers = answers; p.time = 60000; return p; };
+const frac = (a, b) => ({ f: [a, b] });
+const ORD = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv", "tretton", "fjorton", "femton", "sexton", "sjutton", "arton", "nitton", "tjugo"];
+const Cap = s => s[0].toUpperCase() + s.slice(1);
+// n loose nuggets in rows, and after them what they are to go into: k plates (share) or one bag with m places (pack)
+function loosePic(n, o = {}) {
+  const s = 17, rows = n <= 10 ? 1 : n <= 20 ? 2 : 3, per = Math.ceil(n / rows), rh = s * 0.85 + 2, H = Math.max(rows * rh, 30);
+  let out = "", x = per * s + 4;
+  for (let j = 0; j < n; j++) out += NUGUSE((j % per) * s, (H - rows * rh) / 2 + Math.floor(j / per) * rh, s - 2, "a");
+  if (o.plates || o.bag) {
+    out += `<path d="M${x + 2} ${H / 2}h14m-5-5 5 5-5 5" stroke="#62e3db" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    x += 24;
+    if (o.plates) for (let i = 0; i < o.plates; i++) { out += `<rect x="${x}" y="${H / 2 - 11}" width="22" height="22" rx="7" fill="rgba(255,255,255,.07)" stroke="#62e3db" stroke-width="2" stroke-dasharray="4 3"/>`; x += 27; }
+    else { const w = Math.min(o.bag, 5) * 9 + 10; out += `<rect x="${x}" y="${H / 2 - 13}" width="${w}" height="26" rx="8" fill="rgba(255,255,255,.07)" stroke="#62e3db" stroke-width="2"/><text x="${x + w / 2}" y="${H / 2 + 6}" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="16" fill="#62e3db">${o.bag}</text>`; x += w + 4; }
+  }
+  return `<svg viewBox="-2 -2 ${x + 2} ${H + 4}" xmlns="${SVGNS}">${out}</svg>`;
+}
+def("dela", (a, k) => {   // sharing: a nuggets to k monsters, how many each?
+  const p = mk([BOX, { w: "nuggets var" }], a / k, "Dela lika", `Dela ut en nugget i taget till var och en, tills de är slut. Titta i bilden: hur många ligger det i en påse?`, bagsPic(k, a / k));
+  p.key = `${a} delat lika på ${k}`; p.q = `${a} nuggets delas lika mellan ${k} monster. Hur många får var och en?`; p.pic = loosePic(a, { plates: k });
+  return p;
+});
+def("pasar", (a, m, form) => {   // grouping: a nuggets, m in each bag, how many bags? form 1 writes it as a division
+  const text = `Fyll en påse i taget med ${m} nuggets, tills de är slut. Titta i bilden: hur många påsar blev det?`, n = a / m;
+  const p = form ? mk([frac(a, m), "=", BOX], n, "Hur många påsar?", text, bagsPic(n, m)) : mk([BOX, { w: "påsar" }], n, "Hur många påsar?", text, bagsPic(n, m));
+  if (!form) p.key = `${a} i påsar med ${m}`;
+  p.q = `${a} nuggets läggs i påsar med ${m} i varje. Hur många påsar blir det?`; p.pic = loosePic(a, { bag: m });
+  return p;
+});
+def("div", (a, b, pic) => {   // a division written with the line, as in the book
+  const n = a / b, tag = `Delat med ${b}`;
+  const text = b === 10 ? `Hur många tior går det på ${a}? Tänk: vad gånger 10 blir ${a}?`
+    : n === 1 ? `${a} delat med sig självt: hur många gånger går ${b} i ${a}?`
+    : `Tänk baklänges med gånger: vad gånger ${b} blir ${a}? Leta i ${b}:ans tabell. I bilden har varje rad ${b} nuggets.`;
+  const p = mk([frac(a, b), "=", BOX], n, tag, text, arrayPic(n, b));
+  if (pic) p.pic = loosePic(a);
+  return p;
+});
+def("skriv", (a, b) => {   // "tolv delat med tre": write the division and work it out
+  const p = mkM([{ f: [BOX, BOX] }, "=", BOX], [a, b, a / b], "Att skriva division",
+    `Talet som delas står överst och kallas täljare: ${a}. Talet man delar med står under strecket och kallas nämnare: ${b}. Räkna sedan ut vad det blir.`, arrayPic(a / b, b));
+  p.key = `${ORD[a]} delat med ${ORD[b]}`; p.q = `Skriv och räkna: ${ORD[a]} delat med ${ORD[b]}`;
+  return p;
+});
+def("kontroll", (a, b) => {   // divide, and check with times
+  const n = a / b;
+  return mkM([frac(a, b), "=", BOX, "\n", BOX, DOT, b, "=", BOX], [n, n, a], "Dela och kontrollera",
+    `Tänk baklänges med gånger: vad gånger ${b} blir ${a}? Kontrollen är samma tal igen: svaret gånger ${b} ska bli ${a}.`, arrayPic(n, b));
+});
+def("rest", (a, b, form) => {   // form 0: a/b = □ rest □, 1: the same with nuggets to look at, 2: check it: q · b + r = □
+  const n = Math.floor(a / b), r = a % b, tag = "Division med rest";
+  if (form === 2) {
+    const p = mk([n, DOT, b, "+", r, "=", BOX], a, tag, `Räkna gånger först: ${n} · ${b} = ${n * b}. Lägg sedan till resten ${r}. Då ska du få talet som delades.`, bagsPic(n, b, r));
+    p.q = `Kontrollera: ${a} delat med ${b} är ${n}, rest ${r}`; p.key = `kontroll av ${a}/${b}`;
+    return p;
+  }
+  const p = mkM([frac(a, b), "=", BOX, { w: "rest" }, BOX], [n, r], tag,
+    `Gör påsar med ${b} i varje. Hur många hela påsar blir det av ${a}? Tänk i ${b}:ans tabell: vilket tal ligger närmast under ${a}? De röda som blir över är resten.`, bagsPic(n, b, r));
+  if (form === 1) p.pic = loosePic(a, { bag: b });
+  return p;
+});
+Object.assign(BOOK, {
+  delalika: [3, 6, 12, 9, 18, 15].map(a => ["dela", a, 3]).concat([4, 8, 16, 20].map(a => ["dela", a, 4]), [2, 3, 4, 6].map(k => ["dela", 12, k])),
+  pasar: [3, 6, 9, 2].map(m => ["pasar", 18, m, 0]).concat([["pasar", 12, 4, 0]], [12, 8, 16, 24, 28, 20].map(a => ["pasar", a, 4, 1])),
+  brak: [[8, 2], [9, 3], [10, 2], [12, 2], [15, 3], [12, 4], [6, 2]].map(v => ["div", ...v, 1]).concat([[6, 3], [8, 4], [12, 3], [10, 5], [16, 4], [18, 9]].map(v => ["skriv", ...v])),
+  kontroll: [[12, 4], [8, 2], [6, 3], [12, 6], [6, 2], [8, 4], [10, 2], [9, 3], [15, 3], [12, 3], [15, 5], [16, 4], [24, 4]].map(v => ["kontroll", ...v]),
+  rest: [[11, 4], [9, 4], [10, 4], [14, 4], [15, 4], [10, 3], [13, 3], [16, 3], [17, 3], [7, 3], [14, 3], [20, 3]].map(v => ["rest", ...v, 1])
+    .concat([[3, 3], [4, 3], [5, 3], [7, 4], [16, 4], [11, 5], [14, 5], [27, 5], [14, 6], [31, 6], [55, 6]].map(v => ["rest", ...v, 0])),
+});
+for (let n = 2; n <= 10; n++) BOOK["dtab" + n] = Array.from({ length: 10 }, (_, k) => ["div", (k + 1) * n, n, 0]);   // the 6 and 7 pages of the book, and the same for every table
+Object.assign(MORE, {
+  delalika() { const k = rnd(2, 5), n = rnd(2, k > 3 ? 4 : 6); return B.dela(k * n, k); },
+  pasar() { const m = rnd(2, 6), n = rnd(2, m > 4 ? 4 : 6); return B.pasar(m * n, m, rnd(0, 1)); },
+  brak() {
+    const b = rnd(2, 5), n = rnd(2, Math.min(6, Math.floor(20 / b)));
+    return Math.random() < 0.45 ? B.skriv(b * n, b) : B.div(b * n, b, 1);
+  },
+  kontroll() { const b = rnd(2, 6), n = rnd(2, 9); return B.kontroll(b * n, b); },
+  rest() {
+    const b = rnd(2, 7), n = rnd(1, 9), r = rnd(Math.random() < 0.15 ? 0 : 1, b - 1), a = n * b + r;
+    return B.rest(a, b, Math.random() < 0.2 ? 2 : a <= 20 && Math.random() < 0.5 ? 1 : 0);
+  },
+});
+// one table of division at a time, chosen like the number on Kompisplaneten; "alla" mixes them
+const genDtab = () => { const n = S.save.dn === "alla" ? rnd(2, 10) : S.save.dn || 2; return fromBook("dtab" + n, () => B.div(n * rnd(1, 10), n, 0), 1); };
+const anyDiv = () => { const b = rnd(2, 10); return B.div(b * rnd(1, 10), b, 0); };
+const genDelaMix = () => wpick([[anyDiv, 35], [gen("rest"), 20], [gen("kontroll"), 15], [gen("delalika"), 10], [gen("pasar"), 10], [gen("brak"), 10]])();
+const DELA = [
+  { id: "delalika", name: "Dela lika-planeten", skill: "Dela lika mellan flera", color: "#ffd166", hue: 44, moons: 1, surf: "land", theme: ["mix", -8], gen: gen("delalika"), probe: () => B.dela(20, 4) },
+  { id: "pasar", name: "Påsplaneten", skill: "Hur många påsar blir det?", color: "#ff9e7a", hue: 16, ring: true, surf: "bands", theme: ["nastan", 30], gen: gen("pasar"), probe: () => B.pasar(28, 4, 1) },
+  { id: "brak", name: "Bråkstrecksplaneten", skill: "Att skriva division", color: "#7fd8ff", hue: 196, moons: 2, surf: "swirl", theme: ["nio", 24], gen: gen("brak"), probe: () => B.div(12, 4, 1) },
+  { id: "kontroll", name: "Kontrollplaneten", skill: "Dela och kontrollera med gånger", color: "#b9f06a", hue: 84, surf: "tech", theme: ["lika", 40], gen: gen("kontroll"), probe: () => B.kontroll(12, 4) },
+  { id: "dtab", name: "Tabellplaneten", skill: "Division i tabellerna 2–10", color: "#c9a0ff", hue: 268, ring: true, surf: "bands", theme: ["tio", 28], gen: genDtab, probe: () => B.div(12, 4, 0) },
+  { id: "rest", name: "Restplaneten", skill: "Division med rest", color: "#ff7fb0", hue: 336, moons: 1, surf: "craters", theme: ["tvilling", -36], gen: gen("rest"), probe: () => B.rest(14, 4, 1) },
+  { id: "delastj", name: "Delastjärnan", skill: "Allt blandat", color: "#b9f06a", hue: null, nugget: true, theme: ["lika", 0], gen: genDelaMix, probe: () => B.pasar(28, 4, 1) },
+];
 
 /* ================= planets ================= */
 const PLANETS = [
@@ -1081,7 +1656,31 @@ const PLANETS = [
   { id: "lika", name: "Lika-planeten", skill: "Likhetstecknet", color: "#97e35e", hue: 95, moons: 1, gen: genLika },
   { id: "mix", name: "Nuggetstjärnan", skill: "Allt blandat", color: "#f5ad3c", hue: null, nugget: true, gen: genMix },
 ];
-const BLIXT = { id: "blixt", name: "Blixtrunda", skill: "Allt blandat, 60 sekunder", color: "#62e3db", hue: null, ring: true, gen: genMix };
+const colProbe = () => B.col("+", 263, 38, 101);
+// theme: [a landscape to start from, how far its colours are turned]
+const STOR = [
+  { id: "luck", name: "Luckplaneten", skill: "Talet som saknas", color: "#5fd0ff", hue: 198, moons: 1, surf: "craters", theme: ["nio", -18], gen: gen("luck") },
+  { id: "tiohopp", name: "Tiohoppsplaneten", skill: "Samma ental, högre tiotal", color: "#ff9a5c", hue: 20, ring: true, surf: "bands", theme: ["nastan", -12], gen: gen("tiohopp") },
+  { id: "tiotal", name: "Tiotalsplaneten", skill: "Tiotal och ental", color: "#b6e35e", hue: 80, moons: 2, surf: "land", theme: ["lika", -30], gen: gen("tiotal") },
+  { id: "tvasteg", name: "Tvåstegsplaneten", skill: "Minus i två steg", color: "#ff7fa8", hue: 342, surf: "swirl", theme: ["tvilling", 22], gen: gen("tvasteg") },
+  { id: "vaxling", name: "Växlingsplaneten", skill: "Minus med tiotal och ental", color: "#8f8cff", hue: 242, ring: true, surf: "tech", theme: ["tio", -34], gen: gen("vaxling") },
+  { id: "hundra", name: "Hundraplaneten", skill: "Hundratal, tiotal och ental", color: "#4fe0b0", hue: 158, moons: 1, surf: "land", theme: ["kompis", 34], gen: gen("hundra") },
+  { id: "uppplus", name: "Plus-tornet", skill: "Uppställning plus med minnessiffra", color: "#ffd04d", hue: 46, surf: "tech", theme: ["mix", 18], gen: () => (S.fed === 6 ? B.col("+", 263, 38, 101) : MORE.uppplus()), probe: colProbe },
+  { id: "uppminus", name: "Minus-tornet", skill: "Uppställning minus med växling", color: "#ff6f6f", hue: 2, ring: true, surf: "tech", theme: ["tio", 96], gen: () => (S.fed === 3 ? B.col(MINUS, 215, 198) : S.fed === 7 ? B.col(MINUS, 301, 154) : MORE.uppminus()), probe: colProbe },
+  { id: "storstj", name: "Stortalsstjärnan", skill: "Allt blandat", color: "#9db8ff", hue: null, nugget: true, theme: ["blixt", 40], gen: genStorMix, probe: colProbe },
+];
+// the galaxies: the first one is the road to the Gold planet, the others are roads of their own
+const GALAXIES = [
+  { id: "nugget", name: "Nuggetgalaxen", skill: "Plus och minus upp till 20", color: "#f5ad3c", planets: PLANETS, goal: true, start: "Rymdbasen", blixt: genMix },
+  { id: "stor", name: "Stortalsgalaxen", skill: "Plus och minus med större tal", color: "#6aa8ff", planets: STOR, start: "Stortalsporten", blixt: genStorBlixt, gift: "suit-stjarn" },
+  { id: "ganger", name: "Gångergalaxen", skill: "Multiplikation", color: "#ff80b5", planets: GANGER, start: "Gångerporten", blixt: genGangerBlixt, gift: "suit-komet" },
+  { id: "dela", name: "Delagalaxen", skill: "Division", color: "#97e35e", planets: DELA, start: "Delaporten", blixt: anyDiv, bprobe: () => B.div(12, 4, 0), gift: "suit-nordljus" },
+];
+const NUT = { id: "not", name: "Nötplaneten", skill: "Talen som oftast blir fel", color: "#c58a4a", hue: 28, surf: "craters", theme: ["nastan", 8], gen: () => nextNut() };
+const ALLP = {};
+GALAXIES.forEach((g, gi) => g.planets.forEach(p => { p.gal = gi; ALLP[p.id] = p; }));
+const galOf = p => (p && p.gal != null ? GALAXIES[p.gal] : null);
+const BLIXT = { id: "blixt", name: "Blixtrunda", skill: "Allt blandat, 60 sekunder", color: "#62e3db", hue: null, ring: true, gen: () => (GALAXIES[S.gal || 0].blixt || genMix)(), probe: () => { const g = GALAXIES[S.gal || 0]; return g.bprobe ? g.bprobe() : null; } };
 
 function mixHex(hex, amt) { // amt < 0 darker, > 0 lighter
   const n = parseInt(hex.slice(1), 16);
@@ -1093,7 +1692,7 @@ function mixHex(hex, amt) { // amt < 0 darker, > 0 lighter
 let gid = 0;
 const SURF = { kompis: "land", tvilling: "swirl", nastan: "craters", nio: "bands", tio: "tech", lika: "land", blixt: "bands" };
 function planetSVG(p) {
-  const id = "pg" + gid++, c = p.color, dark = mixHex(c, -60), light = mixHex(c, 55), deep = mixHex(c, -32), surf = SURF[p.id] || "bands";
+  const id = "pg" + gid++, c = p.color, dark = mixHex(c, -60), light = mixHex(c, 55), deep = mixHex(c, -32), surf = p.surf || SURF[p.id] || "bands";
   let s = `<svg viewBox="0 0 120 120" aria-hidden="true" xmlns="${SVGNS}"><defs>
     <radialGradient id="${id}" cx="34%" cy="30%" r="80%"><stop offset="0" stop-color="${light}"/><stop offset=".42" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
     <radialGradient id="${id}a"><stop offset=".66" stop-color="${c}" stop-opacity="0"/><stop offset=".78" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
@@ -1135,6 +1734,9 @@ const SUITS = {
   ninja: { main: "#2fae6b", dark: "#23874f", cape: "#1d2433", capeDark: "#0d1119", belt: "#f5ad3c", band: true },
   natt:  { main: "#3a3f6b", dark: "#2a2e52", cape: "#8a5cff", capeDark: "#5b34c4", belt: "#c9d3e0" },
   rymd:  { main: "#eef2f7", dark: "#c9d2de", cape: "#3fc7c0", capeDark: "#22918b", belt: "#f5ad3c", stripe: "#62e3db" },
+  stjarn: { main: "#6b4fd8", dark: "#4a34a8", cape: "#ffd04d", capeDark: "#d39b1e", belt: "#62e3db", stripe: "#ffd04d" },
+  komet: { main: "#ff7a2f", dark: "#d8571a", cape: "#27c5d9", capeDark: "#1689a0", belt: "#ffe14d" },
+  nordljus: { main: "#20c4b0", dark: "#149484", cape: "#b06cff", capeDark: "#7a3fd0", belt: "#fff1a8", stripe: "#b06cff" },
   guld:  { main: "#f2c33a", dark: "#d39b1e", cape: "#c81d25", capeDark: "#8e1218", belt: "#8e1218", gold: true },
 };
 // guns are drawn pointing right with the grip at 0,0; mz = muzzle
@@ -1152,6 +1754,9 @@ const ITEMS = [
   { id: "suit-ninja", cat: "suit", key: "ninja", name: "Grön ninjadräkt", price: 10 },
   { id: "suit-natt", cat: "suit", key: "natt", name: "Nattdräkt", price: 10 },
   { id: "suit-rymd", cat: "suit", key: "rymd", name: "Vit rymddräkt", price: 10 },
+  { id: "suit-stjarn", cat: "suit", key: "stjarn", name: "Stjärndräkt", price: 0, special: "stor", lock: "Låses upp när Stortalsstjärnan är klarad" },
+  { id: "suit-komet", cat: "suit", key: "komet", name: "Kometdräkt", price: 0, special: "ganger", lock: "Låses upp när Gångerstjärnan är klarad" },
+  { id: "suit-nordljus", cat: "suit", key: "nordljus", name: "Norrskensdräkt", price: 0, special: "dela", lock: "Låses upp när Delastjärnan är klarad" },
   { id: "suit-guld", cat: "suit", key: "guld", name: "Gyllene gulddräkt", price: 0, special: true },
   { id: "hat-keps", cat: "hat", key: "keps", name: "Nuggetkeps", price: 10 },
   { id: "hat-cowboy", cat: "hat", key: "cowboy", name: "Rymdcowboyhatt", price: 10 },
@@ -1196,7 +1801,46 @@ function hatSVG(h) {
     default: return "";
   }
 }
-const SKIN = "#f6c6a0";
+const SKIN = "#f6c6a0", SKIN_RIM = "#d99b72";
+// a limb as a rounded tube: dark rim, a shaded side, the lit middle and a soft highlight on top
+function tube(d, w, col) {
+  const a = `d="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<path ${a} stroke="${mixHex(col, -40)}" stroke-width="${w + 2.4}"/><path ${a} stroke="${mixHex(col, -17)}" stroke-width="${w}"/>` +
+    `<path ${a} stroke="${col}" stroke-width="${w - 4.2}" transform="translate(-1.3 -1.1)"/>` +
+    `<path ${a} stroke="#fff" stroke-opacity=".3" stroke-width="${(w * 0.22).toFixed(1)}" transform="translate(${(-w * 0.19).toFixed(1)} ${(-w * 0.13).toFixed(1)})"/>`;
+}
+function fistSVG(x, y, r, col) {
+  const rim = col === SKIN ? SKIN_RIM : mixHex(col, -34);
+  return `<circle cx="${x}" cy="${y}" r="${r + 1.2}" fill="${rim}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ballShade)"/>` +
+    `<ellipse cx="${x - r * 0.32}" cy="${y - r * 0.38}" rx="${r * 0.34}" ry="${r * 0.22}" fill="#fff" opacity=".4" transform="rotate(-30 ${x - r * 0.32} ${y - r * 0.38})"/>`;
+}
+function mixHexHex(a, b) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b);
+  return "#" + x.map((v, i) => Math.round((v + y[i]) / 2).toString(16).padStart(2, "0")).join("");
+}
+// The cape as a piece of cloth. Every point has a weight k (0 at the shoulders, 1 at the tip), so the tail swings the most,
+// and a wave runs along the hem. The shapes for one full turn are worked out once and played in a loop by the browser.
+const CAPE = (() => {
+  const N = 8, keys = { main: [], f1: [], f2: [], hi: [] };
+  for (let n = 0; n <= N; n++) {
+    const ph = (n / N) * 6.283, dx = 4 * Math.sin(ph), dy = 2.6 * Math.cos(ph) - 1, a = 3.4;
+    const P = (x, y, k, i) => `${(x + dx * k).toFixed(1)} ${(y + dy * k + (i == null ? 0 : a * k * Math.sin(ph + i * 1.25))).toFixed(1)}`;
+    keys.main.push(`M94 96C${P(68, 118, 0.15)} ${P(42, 160, 0.55)} ${P(14, 220, 1, 0)}Q${P(28, 208, 0.95, 1)} ${P(42, 214, 0.85, 2)}Q${P(54, 204, 0.75, 3)} ${P(66, 210, 0.6, 4)}Q${P(76, 202, 0.45, 5)} ${P(84, 200, 0.35, 6)}C${P(98, 190, 0.25)} ${P(110, 164, 0.1)} 116 146z`);
+    keys.f1.push(`M90 102C${P(74, 130, 0.2)} ${P(56, 172, 0.6)} ${P(42, 214, 0.85, 2)}Q${P(52, 205, 0.8, 2.6)} ${P(60, 207, 0.68, 3.5)}C${P(70, 170, 0.5)} ${P(84, 134, 0.15)} 98 112z`);
+    keys.f2.push(`M104 124C${P(96, 152, 0.15)} ${P(86, 180, 0.35)} ${P(76, 203, 0.47, 5)}Q${P(80, 201, 0.4, 5.5)} ${P(84, 200, 0.35, 6)}C${P(94, 186, 0.25)} ${P(104, 160, 0.1)} 110 140z`);
+    keys.hi.push(`M89 101C${P(68, 124, 0.18)} ${P(46, 162, 0.55)} ${P(22, 210, 0.92, 0.5)}`);
+  }
+  // the cape of the flying figure streams straight back, so there the wave runs along its whole length
+  const fly = { main: [], fold: [], hi: [] };
+  for (let n = 0; n <= N; n++) {
+    const ph = (n / N) * 6.283, F = (x, y) => `${x} ${(y + 6 * Math.max(0, (196 - x) / 182) * Math.sin(ph + x * 0.034)).toFixed(1)}`;
+    fly.main.push(`M196 62C${F(150, 40)} ${F(90, 22)} ${F(14, 34)}C${F(44, 46)} ${F(54, 56)} ${F(80, 64)}C${F(54, 70)} ${F(40, 78)} ${F(18, 94)}C${F(70, 102)} ${F(126, 92)} 178 84z`);
+    fly.fold.push(`M190 66C${F(150, 62)} ${F(116, 66)} ${F(80, 64)}C${F(104, 74)} ${F(150, 80)} 178 84z`);
+    fly.hi.push(`M186 60C${F(140, 44)} ${F(90, 34)} ${F(34, 38)}`);
+  }
+  const wrap = (o, dur) => { const r = {}; for (const k in o) r[k] = { d: o[k][0], a: reduced ? "" : `<animate attributeName="d" dur="${dur}" repeatCount="indefinite" values="${o[k].join(";")}"/>` }; return r; };
+  return { stand: wrap(keys, "2.4s"), fly: wrap(fly, "0.55s") };
+})();
 // one shoe, so each leg can swing with its own foot when Super-Vilmer walks
 function shoe(k, side) {
   const cx = side === "L" ? 85 : 129, cy = side === "L" ? 218 : 219;
@@ -1205,24 +1849,45 @@ function shoe(k, side) {
     case "blixt": return `<ellipse cx="${cx}" cy="${cy}" rx="16" ry="9" fill="#ffd04d" stroke="#c98a12" stroke-width="2"/><path d="M${cx - 15} ${cy + 4}h30" stroke="#fff" stroke-width="3"/><path d="M${cx - 5} ${cy - 6}l5 4-3 1 5 4" stroke="#1b8f8a" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`;
     case "nugget": return `<use href="#nug" x="${cx - 19}" y="${cy - 12}" width="38" height="30"/>`;
     case "mane": return `<rect x="${cx - 19}" y="${cy - 15}" width="38" height="24" rx="10" fill="#f1f4f8" stroke="#9aa6b6" stroke-width="2"/><path d="M${cx - 17} ${cy - 6}h34" stroke="#c9d2de" stroke-width="3"/><rect x="${cx - 14}" y="${cy - 12}" width="14" height="4" rx="2" fill="#fff" opacity=".8"/>`;
-    default: return `<ellipse cx="${cx}" cy="${cy}" rx="15" ry="9" fill="#e63b3e"/><ellipse cx="${cx - 3}" cy="${cy - 3}" rx="8" ry="3" fill="#fff" opacity=".28"/><path d="M${cx - 13} ${cy + 4}q13 5 26 0" stroke="#9c2226" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    // a shiny boot with the toe pointing the way he walks
+    default: return `<path d="M${cx - 13} ${cy + 7}C${cx - 16} ${cy + 2} ${cx - 14} ${cy - 9} ${cx - 6} ${cy - 10}L${cx + 3} ${cy - 10}C${cx + 8} ${cy - 9} ${cx + 19} ${cy - 5} ${cx + 19} ${cy + 2}C${cx + 19} ${cy + 6} ${cx + 16} ${cy + 8} ${cx + 12} ${cy + 8}L${cx - 11} ${cy + 8}z" fill="url(#shoeG)" stroke="#8f1a20" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M${cx - 12} ${cy + 7.6}h25" stroke="#7a1419" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="${cx + 9}" cy="${cy - 2.5}" rx="5.5" ry="2.6" fill="#fff" opacity=".5" transform="rotate(22 ${cx + 9} ${cy - 2.5})"/><path d="M${cx - 9} ${cy - 7}h9" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`;
   }
 }
 function headSVG(E) {
-  const hat = E.hat || (E.suit.gold ? "krona" : null);
-  let s = `<circle cx="77" cy="62" r="7" fill="#f2b98f"/><circle cx="139" cy="62" r="7" fill="#eeb086"/>
-    <circle cx="108" cy="58" r="32" fill="${SKIN}"/><circle cx="108" cy="58" r="32" fill="url(#ballShade)"/>
-    <path d="M76 58c-4-24 14-36 32-36 20 0 36 12 33 36-4-10-10-15-18-13-5-6-13-7-20-3-7-4-16-1-21 7-3 2-5 5-6 9z" fill="url(#hairG)"/>`;
-  if (!hat || hat === "hjalm") s += `<path d="M90 31l4-14 6 11 6-14 6 13 8-11 2 14 8-7-2 14z" fill="#fbe07a"/>`;
-  s += `<path d="M95 42c4-6 9-8 15-7m2 5c4-5 10-6 16-3" stroke="#d9a630" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M84 40c5-9 13-13 22-13" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const hat = E.hat || (E.suit.gold ? "krona" : null), tuft = !hat || hat === "hjalm";
+  const HAIR = "M76 58c-4-24 14-36 32-36 20 0 36 12 33 36-4-10-10-15-18-13-5-6-13-7-20-3-7-4-16-1-21 7-3 2-5 5-6 9z";
+  // a swept, spiky tuft: a darker layer behind and a lighter one in front
+  const BACK = "M86 38Q84 24 92 15Q93 23 100 26Q101 13 111 6Q110 17 118 21Q123 12 133 9Q129 19 132 27Q138 23 143 23Q138 31 136 40z";
+  const FRONT = "M93 36Q93 26 98 20Q99 26 105 28Q106 18 112 13Q112 22 119 25Q123 19 129 17Q127 24 129 31z";
+  // ears, face, the shadow the fringe throws on the forehead
+  let s = `<circle cx="77" cy="62" r="7.6" fill="${SKIN_RIM}"/><circle cx="139" cy="62" r="7.6" fill="${SKIN_RIM}"/><circle cx="77" cy="62" r="6.4" fill="#f2b98f"/><circle cx="139" cy="62" r="6.4" fill="#eeb086"/>
+    <path d="M75 60q3-3 4.5 1.5M141 60q-3-3-4.5 1.5" stroke="${SKIN_RIM}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="108" cy="58" r="32.7" fill="${SKIN_RIM}"/><circle cx="108" cy="58" r="31.6" fill="${SKIN}"/><circle cx="108" cy="58" r="31.6" fill="url(#ballShade)"/>
+    <path d="${HAIR}" fill="#a8602e" opacity=".26" transform="translate(0 4)"/>`;
+  // hair: one dark shape behind everything as an outline, then the coloured layers
+  s += `<g fill="#c08a1c" stroke="#c08a1c" stroke-width="2.6" stroke-linejoin="round">${tuft ? `<path d="${BACK}"/>` : ""}<path d="${HAIR}"/></g>`;
+  if (tuft) s += `<path d="${BACK}" fill="#edb935"/><path d="${FRONT}" fill="#ffe27a"/>`;
+  s += `<path d="${HAIR}" fill="url(#hairG)"/>
+    <path d="M95 42c4-6 9-8 15-7m2 5c4-5 10-6 16-3" stroke="#d39a22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M124 30q10 5 13 18" stroke="#d39a22" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M83 41c5-10 14-15 24-15" stroke="#fff" stroke-opacity=".6" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
   if (E.suit.band) s += `<path d="M77 46q31-9 63 0v7q-32-9-63 0z" fill="#1d2433"/><path d="M78 49q-12 2-18 12M78 51q-10 8-12 18" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  s += `<ellipse cx="87" cy="74" rx="6" ry="4" fill="#ff8f8f" opacity=".45"/><ellipse cx="129" cy="74" rx="6" ry="4" fill="#ff8f8f" opacity=".45"/>
-    <circle cx="96" cy="61" r="3.8" fill="#1d2433"/><circle cx="120" cy="61" r="3.8" fill="#1d2433"/>
-    <circle cx="97.4" cy="59.6" r="1.3" fill="#fff"/><circle cx="121.4" cy="59.6" r="1.3" fill="#fff"/>
-    <path d="M106 68q2.5 2.5 5 0" stroke="#d69a72" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  // cheeks, eyebrows, eyes with a blue ring and two glints, nose
+  s += `<ellipse cx="86.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/><ellipse cx="129.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/>
+    <path d="M88 48.6q7-4 14-1.6M114 47q7-2.4 14 1.6" stroke="#b9831f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="96" cy="61" r="4.9" fill="#1b2438"/><circle cx="120" cy="61" r="4.9" fill="#1b2438"/>
+    <circle cx="96" cy="61.3" r="3.5" fill="url(#irisG)"/><circle cx="120" cy="61.3" r="3.5" fill="url(#irisG)"/>
+    <circle cx="96" cy="61" r="1.9" fill="#0d1220"/><circle cx="120" cy="61" r="1.9" fill="#0d1220"/>
+    <circle cx="97.7" cy="59.2" r="1.6" fill="#fff"/><circle cx="121.7" cy="59.2" r="1.6" fill="#fff"/><circle cx="94.4" cy="63" r=".75" fill="#fff" opacity=".8"/><circle cx="118.4" cy="63" r=".75" fill="#fff" opacity=".8"/>
+    <path d="M105.6 67.6q3 3.4 6 0" stroke="#cf9068" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="107.4" cy="66" r="1.1" fill="#fff" opacity=".5"/>`;
   s += glassesSVG(!!(E.weapon && E.weapon.key === "laserglas"));
-  s += `<path d="M96 76q12 15 25 0z" fill="#7a2f2a"/><path d="M99 77.5q9 3.5 19 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // a glint in each lens, and the wide smile with teeth and tongue
+  s += `<path d="M88.6 67.2l2.8-4.4M91.9 67.6l1.4-2.2M112.6 67.2l2.8-4.4M115.9 67.6l1.4-2.2" stroke="#fff" stroke-opacity=".7" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M95 75q13.5 17 27 0z" fill="#7a2420" stroke="#5a1a17" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M103.2 80.8q5.3-2.4 10.6 0-5.3 3.4-10.6 0z" fill="#ff8a8a"/>
+    <path d="M97.6 76.1h21.8l-1.5 2.3q-9.4 3-18.8 0z" fill="#fff"/>`;
   return s + hatSVG(hat);
 }
 function weaponSVG(E) {
@@ -1236,17 +1901,18 @@ function heroSVG(pose = "stand", over) {
   const hand = G ? "#f2c33a" : SKIN;
   const armW = G ? 21 : 15, legW = G ? 22 : 19, hr = G ? 10.5 : 8.5;
   const armed = !!(E.weapon && !G && E.weapon.key !== "laserglas");
-  const hi = 'stroke="#fff" stroke-opacity=".2" stroke-linecap="round" fill="none"';
-  const fist = (x, y) => `<circle cx="${x}" cy="${y}" r="${hr}" fill="${hand}"/><circle cx="${x}" cy="${y}" r="${hr}" fill="url(#ballShade)"/>`;
+  const fist = (x, y) => fistSVG(x, y, hr, hand), rimS = mixHex(U.main, -42), rimC = mixHex(U.capeDark, -28);
   let s = `<svg class="vilmer${G ? " gold" : ""}${armed ? " armed" : ""}" viewBox="0 0 220 240" role="img" aria-label="Super-Vilmer" xmlns="${SVGNS}">`;
-  s += `<g class="cape"><path d="M92 98C66 122 44 160 16 218c24-12 42-2 64-14 18-10 28-36 36-58z" fill="url(#cg-${K})"/>
-    <path d="M92 100C74 132 58 170 38 208M102 122C92 150 80 178 64 205" stroke="${U.capeDark}" stroke-width="3" fill="none" opacity=".5"/>
-    <path d="M88 102C68 126 48 160 24 208" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  // the cape: a scalloped hem, two deep folds and light along the outer edge; the shapes ripple (see CAPE)
+  const C = CAPE.stand;
+  s += `<g class="cape"><path d="${C.main.d}" fill="url(#cg-${K})" stroke="${rimC}" stroke-width="1.7" stroke-linejoin="round">${C.main.a}</path>
+    <path d="${C.f1.d}" fill="${U.capeDark}" opacity=".5">${C.f1.a}</path><path d="${C.f2.d}" fill="${U.capeDark}" opacity=".45">${C.f2.a}</path>
+    <path d="${C.hi.d}" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round">${C.hi.a}</path></g>`;
   s += pose === "cheer"
-    ? `<path d="M92 106q-20-40-12-90" stroke="${U.dark}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>${fist(80, 14)}`
-    : `<g class="armB"><path d="M94 112q-20 22-12 42" stroke="${U.dark}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>${fist(83, 157)}</g>`;
-  s += `<g class="leg legL"><path d="M100 166 88 210" stroke="${U.dark}" stroke-width="${legW}" stroke-linecap="round"/><path d="M96 172 88 204" ${hi} stroke-width="4"/>${shoe(E.shoes, "L")}</g>
-    <g class="leg legR"><path d="M120 166l6 44" stroke="${U.dark}" stroke-width="${legW}" stroke-linecap="round"/><path d="M117 172l5 32" ${hi} stroke-width="4"/>${shoe(E.shoes, "R")}</g>`;
+    ? `${tube("M92 106q-20-40-12-90", armW, U.dark)}${fist(80, 14)}`
+    : `<g class="armB">${tube("M94 112q-20 22-12 42", armW, U.dark)}${fist(83, 157)}</g>`;
+  s += `<g class="leg legL">${tube("M100 166 88 210", legW, U.dark)}${shoe(E.shoes, "L")}</g>
+    <g class="leg legR">${tube("M120 166l6 44", legW, G ? U.dark : mixHexHex(U.main, U.dark))}${shoe(E.shoes, "R")}</g>`;
   if (G) {
     s += `<path d="M78 104q0-14 16-14h32q16 0 16 14v42q0 28-32 28t-32-28z" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
       <circle cx="81" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/><circle cx="139" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
@@ -1255,21 +1921,23 @@ function heroSVG(pose = "stand", over) {
       <rect x="80" y="152" width="60" height="10" fill="${U.belt}"/><rect x="104" y="150.5" width="12" height="13" rx="3" fill="#ffd27a" stroke="#c98a12" stroke-width="2"/>
       <g transform="translate(94 98)"><use href="#nugGold" width="32" height="28"/><text x="16" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g>`;
   } else {
-    s += `<rect x="86" y="94" width="48" height="80" rx="21" fill="url(#sg-${K})"/>
-      <g clip-path="url(#torsoClip)"><ellipse cx="97" cy="114" rx="9" ry="24" fill="#fff" opacity=".17" transform="rotate(10 97 114)"/><path d="M124 90h14v90h-14q7-45 0-90z" fill="#000" opacity=".15"/></g>`;
+    s += `<rect x="86" y="94" width="48" height="80" rx="21" fill="url(#sg-${K})" stroke="${rimS}" stroke-width="1.8"/>
+      <g clip-path="url(#torsoClip)"><ellipse cx="108" cy="95" rx="22" ry="8" fill="#000" opacity=".2"/><ellipse cx="97" cy="118" rx="8" ry="22" fill="#fff" opacity=".2" transform="rotate(10 97 118)"/>
+        <path d="M123 90h15v90h-15q8-45 0-90z" fill="#000" opacity=".17"/><path d="M86 164q24 12 48 0v14h-48z" fill="#000" opacity=".13"/></g>`;
     if (U.stripe) s += `<path d="M93 104v58M127 104v58" stroke="${U.stripe}" stroke-width="4" stroke-linecap="round"/>`;
-    s += `<rect x="86" y="148" width="48" height="10" fill="${U.belt}"/><rect x="86" y="148" width="48" height="3.5" fill="#fff" opacity=".25"/><rect x="104" y="146.5" width="12" height="13" rx="3" fill="#ffd27a" stroke="#c9761f" stroke-width="2"/>
+    s += `<rect x="86" y="147.5" width="48" height="11" fill="${U.belt}" stroke="${mixHex(U.belt, -38)}" stroke-width="1.4"/><rect x="87" y="148.4" width="46" height="3.4" fill="#fff" opacity=".38"/><rect x="87" y="155" width="46" height="2.8" fill="#000" opacity=".14"/>
+      <rect x="103" y="145.5" width="14" height="15" rx="3.5" fill="#ffd27a" stroke="#c9761f" stroke-width="2"/><rect x="106.5" y="149" width="7" height="8" rx="1.5" fill="#fff3c4" stroke="#c9761f" stroke-width="1.2"/>
       <g transform="translate(95 107)"><use href="#nug" width="30" height="26"/><text x="15" y="19" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g>`;
   }
   s += `<circle class="butt" cx="90" cy="168" r="1" fill="none"/>`;
   s += `<g class="head">${headSVG(E)}</g>`;
   if (pose === "cheer") {
-    s += `<path d="M128 106q22-40 8-90" stroke="${U.main}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>${fist(136, 14)}`;
+    s += `${tube("M128 106q22-40 8-90", armW, U.main)}${fist(136, 14)}`;
   } else {
-    s += `<g class="arm"><path d="M128 106q24-8 34-26" stroke="${U.main}" stroke-width="${armW}" stroke-linecap="round" fill="none"/><path d="M130 102q20-7 28-21" ${hi} stroke-width="3.5"/>` +
+    s += `<g class="arm">${tube("M128 106q24-8 34-26", armW, U.main)}` +
       (G ? `<ellipse cx="146" cy="95" rx="12" ry="9" fill="#f2c33a" transform="rotate(-38 146 95)"/>` : "") +
-      `${fist(163, 76)}${weaponSVG(E)}<use class="held" href="#nug" x="151" y="53" width="26" height="22"/><circle class="hand" cx="164" cy="64" r="1.5" fill="none"/></g>`;
-    const limb = (d, col) => `<path d="${d}" stroke="${col}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>`;
+      `${fist(163, 76)}${weaponSVG(E)}<use class="held" href="#nug" x="149" y="51.5" width="30" height="25"/><circle class="hand" cx="164" cy="64" r="1.5" fill="none"/></g>`;
+    const limb = (d, col) => tube(d, armW, col);
     const gest = (id, inner) => `<g class="gest gs-${id}" style="display:none">${inner}</g>`;
     const finger = d => `<path d="${d}" stroke="${hand}" stroke-width="5" stroke-linecap="round"/>`;
     s += gest("head", limb("M128 106q34-30 4-74", U.main) + fist(130, 29))
@@ -1283,8 +1951,8 @@ function heroSVG(pose = "stand", over) {
       + gest("watch", limb("M94 112Q74 142 106 132", U.dark) + fist(109, 131) + `<rect x="91" y="128" width="10" height="10" rx="2.5" fill="#1d2433" stroke="#ffd04d" stroke-width="1.5"/>`)
       + gest("yawn", `<g class="ya">${limb("M128 106q34-22 34-66", U.main)}${fist(163, 36)}</g><g class="yb">${limb("M94 110q-34-22-36-66", U.dark)}${fist(57, 40)}</g>
           <ellipse cx="108.5" cy="81" rx="8" ry="10" fill="#5a1f1c"/><ellipse cx="108.5" cy="86.5" rx="5" ry="3.5" fill="#ff8f8f"/>`)
-      + gest("flex", `<g class="fa">${limb("M128 106q30 2 30-30", U.main)}<ellipse cx="147" cy="99" rx="11" ry="8.5" fill="${U.main}"/>${fist(157, 72)}</g>
-          <g class="fb">${limb("M94 108q-30 2-30-30", U.dark)}<ellipse cx="75" cy="101" rx="11" ry="8.5" fill="${U.dark}"/>${fist(65, 74)}</g>`);
+      + gest("flex", `<g class="fa">${limb("M128 106q30 2 30-30", U.main)}<ellipse cx="147" cy="99" rx="11" ry="8.5" fill="${U.main}" stroke="${mixHex(U.main, -40)}" stroke-width="1.2"/>${fist(157, 72)}</g>
+          <g class="fb">${limb("M94 108q-30 2-30-30", U.dark)}<ellipse cx="75" cy="101" rx="11" ry="8.5" fill="${U.dark}" stroke="${mixHex(U.dark, -40)}" stroke-width="1.2"/>${fist(65, 74)}</g>`);
   }
   return s + "</svg>";
 }
@@ -1294,19 +1962,22 @@ function heroFlySVG(variant = "punch", over) {
   const hand = G ? "#f2c33a" : SKIN, armW = G ? 21 : 15, legW = G ? 22 : 19;
   const shoeC = { raket: "#c9d2de", blixt: "#ffd04d", nugget: "#f3a63a", mane: "#f1f4f8" }[E.shoes] || "#e63b3e";
   let s = `<svg class="vilmer fly${G ? " gold" : ""}" viewBox="0 0 300 150" aria-hidden="true" xmlns="${SVGNS}">`;
-  s += `<path d="M196 62C150 40 90 22 14 34c30 12 40 22 66 30-26 6-40 14-62 30 52 8 108-2 160-10z" fill="url(#cg-${K})"/>
-    <path d="M186 60C140 44 90 34 34 38" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  s += `<path d="M142 76 64 66M142 92 68 100" stroke="${U.dark}" stroke-width="${legW}" stroke-linecap="round"/>`;
+  const CF = CAPE.fly;
+  s += `<path d="${CF.main.d}" fill="url(#cg-${K})" stroke="${mixHex(U.capeDark, -28)}" stroke-width="1.7" stroke-linejoin="round">${CF.main.a}</path>
+    <path d="${CF.fold.d}" fill="${U.capeDark}" opacity=".45">${CF.fold.a}</path>
+    <path d="${CF.hi.d}" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round">${CF.hi.a}</path>`;
+  s += tube("M142 76 64 66", legW, U.dark) + tube("M142 92 68 100", legW, U.dark);
   if (E.shoes === "raket") s += `<path d="M44 58l-22 7 22 7zM48 94l-22 7 22 7z" fill="#ff7a2f"/>`;
-  s += `<ellipse cx="56" cy="65" rx="11" ry="13" fill="${shoeC}"/><ellipse cx="60" cy="101" rx="11" ry="13" fill="${shoeC}"/>`;
-  if (variant === "head") s += `<path d="M196 92q-26 14-50 18" stroke="${U.dark}" stroke-width="${armW}" stroke-linecap="round" fill="none"/><circle cx="144" cy="110" r="9" fill="${hand}"/>`;
+  const sole = ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11.5" ry="13.5" fill="${shoeC}" stroke="${mixHex(shoeC, -40)}" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="11.5" ry="13.5" fill="url(#ballShade)"/><ellipse cx="${x + 3}" cy="${y - 6}" rx="4" ry="2.4" fill="#fff" opacity=".45"/>`;
+  s += sole([56, 65]) + sole([60, 101]);
+  if (variant === "head") s += tube("M196 92q-26 14-50 18", armW, U.dark) + fistSVG(144, 110, 9, hand);
   s += G
     ? `<rect x="124" y="52" width="90" height="56" rx="26" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/><rect x="134" y="52" width="10" height="56" fill="${U.belt}"/>`
-    : `<rect x="128" y="58" width="82" height="44" rx="21" fill="url(#sg-${K})"/><rect x="136" y="58" width="10" height="44" fill="${U.belt}"/>`;
+    : `<rect x="128" y="58" width="82" height="44" rx="21" fill="url(#sg-${K})" stroke="${mixHex(U.main, -42)}" stroke-width="1.8"/><path d="M150 62q30-4 50 6" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="135.5" y="59" width="11" height="42" fill="${U.belt}" stroke="${mixHex(U.belt, -38)}" stroke-width="1.4"/>`;
   s += `<g transform="translate(162 ${G ? 66 : 67})"><use href="#${G ? "nugGold" : "nug"}" width="30" height="26"/></g>`;
   s += `<g transform="translate(130 12) rotate(6 108 58)">${headSVG(E)}</g>`;
-  if (variant === "head") s += `<path d="M204 70q-20-24-56-30" stroke="${U.main}" stroke-width="${armW}" stroke-linecap="round" fill="none"/><circle cx="146" cy="40" r="${G ? 11 : 9}" fill="${hand}"/>`;
-  else s += `<path d="M206 66Q240 28 284 34" stroke="${U.main}" stroke-width="${armW}" stroke-linecap="round" fill="none"/><circle cx="288" cy="34" r="${G ? 13 : 10}" fill="${hand}"/>`;
+  if (variant === "head") s += tube("M204 70q-20-24-56-30", armW, U.main) + fistSVG(146, 40, G ? 11 : 9, hand);
+  else s += tube("M206 66Q240 28 284 34", armW, U.main) + fistSVG(288, 34, G ? 13 : 10, hand);
   s += `<circle class="fist" cx="288" cy="34" r="1" fill="none"/>`;
   return s + `</svg>`;
 }
@@ -1314,9 +1985,12 @@ function heroFlySVG(variant = "punch", over) {
 (function initHeroDefs() {
   let s = "";
   for (const [k, U] of Object.entries(SUITS)) {
-    s += `<linearGradient id="sg-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mixHex(U.main, 30)}"/><stop offset=".5" stop-color="${U.main}"/><stop offset="1" stop-color="${U.dark}"/></linearGradient>` +
-      `<linearGradient id="cg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(U.cape, 14)}"/><stop offset="1" stop-color="${U.capeDark}"/></linearGradient>`;
+    s += `<linearGradient id="sg-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mixHex(U.main, 36)}"/><stop offset=".45" stop-color="${U.main}"/><stop offset="1" stop-color="${mixHex(U.dark, -14)}"/></linearGradient>` +
+      `<linearGradient id="cg-${k}" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="${mixHex(U.cape, 20)}"/><stop offset=".55" stop-color="${U.cape}"/><stop offset="1" stop-color="${U.capeDark}"/></linearGradient>`;
   }
+  s += `<linearGradient id="shoeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f66"/><stop offset=".55" stop-color="#e2353a"/><stop offset="1" stop-color="#ad1d25"/></linearGradient>
+    <radialGradient id="blushG"><stop offset="0" stop-color="#ff7f86" stop-opacity=".62"/><stop offset="1" stop-color="#ff7f86" stop-opacity="0"/></radialGradient>
+    <radialGradient id="irisG" cx="50%" cy="68%" r="62%"><stop offset="0" stop-color="#7fb4ea"/><stop offset="1" stop-color="#2f4d7c"/></radialGradient>`;
   document.querySelector("#defs defs").insertAdjacentHTML("beforeend", s);
 })();
 function nuggetAlienSVG() {
@@ -1348,19 +2022,24 @@ function itemIcon(it) {
 
 /* ================= monsters: seven kinds, shaded ================= */
 const hsl = (h, s, l) => `hsl(${((Math.round(h) % 360) + 360) % 360} ${s}% ${l}%)`;
-const mDefs = (id, hue) => `<defs><radialGradient id="${id}" cx="36%" cy="28%" r="84%"><stop offset="0" stop-color="${hsl(hue, 88, 80)}"/><stop offset=".45" stop-color="${hsl(hue, 72, 58)}"/><stop offset="1" stop-color="${hsl(hue, 64, 30)}"/></radialGradient></defs>`;
+const mDefs = (id, hue) => `<defs><radialGradient id="${id}" cx="36%" cy="28%" r="84%"><stop offset="0" stop-color="${hsl(hue, 92, 84)}"/><stop offset=".42" stop-color="${hsl(hue, 74, 58)}"/><stop offset=".86" stop-color="${hsl(hue, 66, 33)}"/><stop offset="1" stop-color="${hsl(hue + 24, 62, 40)}"/></radialGradient>
+  <radialGradient id="${id}d" cx="34%" cy="26%" r="86%"><stop offset="0" stop-color="${hsl(hue, 66, 52)}"/><stop offset="1" stop-color="${hsl(hue, 62, 22)}"/></radialGradient></defs>`;
 const mWrap = s => `<svg class="alien" viewBox="0 0 200 220" aria-hidden="true" xmlns="${SVGNS}">${s}</svg>`;
+// a glossy eye: ringed iris that is lighter at the bottom, two glints and a soft shadow from the lid
 function mEye(x, y, r, iris, dark) {
-  const px = (x - r * 0.2).toFixed(1), py = (y + r * 0.08).toFixed(1);
+  const f = n => n.toFixed(1), px = x - r * 0.2, py = y + r * 0.08, ir = r * 0.58;
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${dark}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#eyeShade)"/>
-    <circle cx="${px}" cy="${py}" r="${(r * 0.56).toFixed(1)}" fill="${iris}"/><circle cx="${px}" cy="${py}" r="${(r * 0.3).toFixed(1)}" fill="#11131a"/>
-    <circle cx="${(x - r * 0.42).toFixed(1)}" cy="${(y - r * 0.24).toFixed(1)}" r="${(r * 0.17).toFixed(1)}" fill="#fff"/>`;
+    <path d="M${f(x - r * 0.8)} ${f(y - r * 0.32)}A${f(r * 0.86)} ${f(r * 0.86)} 0 0 1 ${f(x + r * 0.8)} ${f(y - r * 0.32)}" stroke="#101428" stroke-opacity=".16" stroke-width="${f(r * 0.26)}" fill="none" stroke-linecap="round"/>
+    <circle cx="${f(px)}" cy="${f(py)}" r="${f(ir)}" fill="${iris}" stroke="#0b0d14" stroke-opacity=".6" stroke-width="${f(r * 0.09)}"/>
+    <ellipse cx="${f(px)}" cy="${f(py + ir * 0.44)}" rx="${f(ir * 0.64)}" ry="${f(ir * 0.38)}" fill="#fff" opacity=".32"/>
+    <circle cx="${f(px)}" cy="${f(py)}" r="${f(r * 0.3)}" fill="#0b0d14"/>
+    <circle cx="${f(x - r * 0.44)}" cy="${f(y - r * 0.26)}" r="${f(r * 0.2)}" fill="#fff"/><circle cx="${f(px + ir * 0.44)}" cy="${f(py + ir * 0.5)}" r="${f(r * 0.085)}" fill="#fff" opacity=".9"/>`;
 }
 function mMouth(cx, my, dark, w = 24, fangs = true) {
   const f = n => (w * n).toFixed(1);
   return `<g class="m-open"><ellipse cx="${cx}" cy="${my}" rx="${w}" ry="${f(0.72)}" fill="#3a0f26" stroke="${dark}" stroke-width="3"/>
-      <ellipse cx="${cx}" cy="${(my + w * 0.36).toFixed(1)}" rx="${f(0.52)}" ry="${f(0.24)}" fill="#ff6f91"/>
-      ${fangs ? `<path d="M${(cx - w * 0.6).toFixed(1)} ${(my - w * 0.6).toFixed(1)}l${f(0.2)} ${f(0.36)} ${f(0.2)}-${f(0.36)}zM${(cx + w * 0.2).toFixed(1)} ${(my - w * 0.6).toFixed(1)}l${f(0.2)} ${f(0.36)} ${f(0.2)}-${f(0.36)}z" fill="#fff"/>` : ""}</g>
+      <ellipse cx="${cx}" cy="${(my + w * 0.36).toFixed(1)}" rx="${f(0.52)}" ry="${f(0.24)}" fill="#ff6f91"/><ellipse cx="${(cx - w * 0.14).toFixed(1)}" cy="${(my + w * 0.3).toFixed(1)}" rx="${f(0.2)}" ry="${f(0.08)}" fill="#fff" opacity=".4"/>
+      ${fangs ? `<path d="M${(cx - w * 0.6).toFixed(1)} ${(my - w * 0.6).toFixed(1)}l${f(0.2)} ${f(0.36)} ${f(0.2)}-${f(0.36)}zM${(cx + w * 0.2).toFixed(1)} ${(my - w * 0.6).toFixed(1)}l${f(0.2)} ${f(0.36)} ${f(0.2)}-${f(0.36)}z" fill="#fff" stroke="#cfc4b4" stroke-width="1" stroke-linejoin="round"/>` : ""}</g>
     <g class="m-happy"><path d="M${(cx - w * 0.88).toFixed(1)} ${my - 5}Q${cx} ${(my + w * 0.75).toFixed(1)} ${(cx + w * 0.88).toFixed(1)} ${my - 5}" stroke="#3a0f26" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     <circle class="mouth-target" cx="${cx}" cy="${my}" r="3" fill="none"/>`;
 }
@@ -1375,9 +2054,9 @@ const MONSTERS = {
       s += `<path d="M${x} ${top + 10}q${side * 8} -22 ${side * 18} -32" stroke="${dark}" stroke-width="5" fill="none" stroke-linecap="round"/>
         <circle cx="${x + side * 18}" cy="${top - 24}" r="8.5" fill="${belly}" stroke="${dark}" stroke-width="3"/>`;
     }
-    s += `<ellipse cx="${cx - 30}" cy="${cy + ry - 3}" rx="20" ry="11" fill="${dark}"/><ellipse cx="${cx + 30}" cy="${cy + ry - 3}" rx="20" ry="11" fill="${dark}"/>
-      <ellipse cx="${cx - rx + 2}" cy="${cy + 8}" rx="12" ry="21" fill="${dark}" transform="rotate(28 ${cx - rx + 2} ${cy + 8})"/>
-      <ellipse cx="${cx + rx - 2}" cy="${cy + 8}" rx="12" ry="21" fill="${dark}" transform="rotate(-28 ${cx + rx - 2} ${cy + 8})"/>
+    s += `<ellipse cx="${cx - 30}" cy="${cy + ry - 3}" rx="20" ry="11" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/><ellipse cx="${cx + 30}" cy="${cy + ry - 3}" rx="20" ry="11" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/>
+      <ellipse cx="${cx - rx + 2}" cy="${cy + 8}" rx="12" ry="21" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5" transform="rotate(28 ${cx - rx + 2} ${cy + 8})"/>
+      <ellipse cx="${cx + rx - 2}" cy="${cy + 8}" rx="12" ry="21" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5" transform="rotate(-28 ${cx + rx - 2} ${cy + 8})"/>
       <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id})" stroke="${dark}" stroke-width="4"/>
       <ellipse cx="${cx}" cy="${cy + ry * 0.48}" rx="${rx * 0.56}" ry="${ry * 0.36}" fill="${belly}" opacity=".5"/>
       <g fill="${dark}" opacity=".2"><circle cx="${cx + rx * 0.55}" cy="${cy - ry * 0.55}" r="7"/><circle cx="${cx + rx * 0.72}" cy="${cy - ry * 0.2}" r="4"/><circle cx="${cx - rx * 0.7}" cy="${cy - ry * 0.45}" r="5"/></g>
@@ -1392,7 +2071,7 @@ const MONSTERS = {
       <path d="M52 132q-28-12-32-46M148 132q28-12 32-46" stroke="${dark}" stroke-width="21" fill="none" stroke-linecap="round"/>
       <path d="M52 132q-28-12-32-46M148 132q28-12 32-46" stroke="${body}" stroke-width="13" fill="none" stroke-linecap="round"/>
       <path d="M12 86l-4-14 9 8 3-13 6 12 8-8-2 15zM188 86l4-14-9 8-3-13-6 12-8-8 2 15z" fill="#f3ead2" stroke="${dark}" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="66" y="184" width="26" height="28" rx="10" fill="${dark}"/><rect x="108" y="184" width="26" height="28" rx="10" fill="${dark}"/>
+      <rect x="66" y="184" width="26" height="28" rx="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/><rect x="108" y="184" width="26" height="28" rx="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/>
       <path d="M68 84q-18-22-10-44 16 10 26 32zM132 84q18-22 10-44-16 10-26 32z" fill="#f3ead2" stroke="#a8946a" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M44 150C44 86 70 62 100 62s56 24 56 88c0 40-24 54-56 54s-56-14-56-54z" fill="url(#${id})" stroke="${dark}" stroke-width="4"/>
       <ellipse cx="100" cy="172" rx="34" ry="22" fill="${belly}" opacity=".45"/>
@@ -1420,7 +2099,7 @@ const MONSTERS = {
     const id = "m" + gid++, dark = hsl(hue, 58, 26), iris = hsl(hue + 180, 75, 42), n = 18, pts = [];
     for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 - 1.57, r = i % 2 ? 60 : 84; pts.push(`${(100 + Math.cos(a) * r).toFixed(1)},${(128 + Math.sin(a) * r * 0.95).toFixed(1)}`); }
     return mWrap(mDefs(id, hue) + `
-      <ellipse cx="76" cy="207" rx="17" ry="8" fill="${dark}"/><ellipse cx="124" cy="207" rx="17" ry="8" fill="${dark}"/>
+      <ellipse cx="76" cy="207" rx="17" ry="8" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/><ellipse cx="124" cy="207" rx="17" ry="8" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/>
       <polygon points="${pts.join(" ")}" fill="url(#${id})" stroke="${dark}" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="100" cy="128" r="57" fill="url(#${id})"/>
       <path d="M58 118a46 46 0 0 1 24-36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".32"/>
@@ -1543,7 +2222,7 @@ Object.assign(MONSTERS, {
     for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 - 1.57, r = i % 2 ? 62 : 76; pts.push(`${(100 + Math.cos(a) * r).toFixed(1)},${(134 + Math.sin(a) * r * 0.98).toFixed(1)}`); }
     return mWrap(mDefs(id, hue) + `
       <path d="M70 76 56 44l26 18zM130 76l14-32-26 18z" fill="#f3ead2" stroke="#a8946a" stroke-width="3" stroke-linejoin="round"/>
-      <ellipse cx="72" cy="206" rx="24" ry="10" fill="${dark}"/><ellipse cx="128" cy="206" rx="24" ry="10" fill="${dark}"/>
+      <ellipse cx="72" cy="206" rx="24" ry="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/><ellipse cx="128" cy="206" rx="24" ry="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/>
       <path d="M36 130q-20 20-16 46M164 130q20 20 16 46" stroke="${dark}" stroke-width="17" fill="none" stroke-linecap="round"/>
       <path d="M36 130q-20 20-16 46M164 130q20 20 16 46" stroke="${hsl(hue, 70, 56)}" stroke-width="10" fill="none" stroke-linecap="round"/>
       <polygon points="${pts.join(" ")}" fill="url(#${id})" stroke="${dark}" stroke-width="4" stroke-linejoin="round"/>
@@ -1630,7 +2309,7 @@ Object.assign(MONSTERS, {
     return mWrap(mDefs(id, hue) + `
       <path class="sway" style="transform-origin:140px 180px" d="M136 176q44 10 56-30-2 44-58 54z" fill="${body}" stroke="${dark}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M74 40l8-20 10 16 8-22 8 22 10-16 8 20z" fill="${hsl(hue + 30, 85, 62)}" stroke="${dark}" stroke-width="3.5" stroke-linejoin="round"/>
-      <rect x="62" y="188" width="30" height="24" rx="10" fill="${dark}"/><rect x="108" y="188" width="30" height="24" rx="10" fill="${dark}"/>
+      <rect x="62" y="188" width="30" height="24" rx="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/><rect x="108" y="188" width="30" height="24" rx="10" fill="url(#${id}d)" stroke="${dark}" stroke-width="2.5"/>
       <path d="M52 144q-18 2-24 18M148 144q18 2 24 18" stroke="${dark}" stroke-width="15" fill="none" stroke-linecap="round"/>
       <path d="M52 144q-18 2-24 18M148 144q18 2 24 18" stroke="${body}" stroke-width="8" fill="none" stroke-linecap="round"/>
       <path d="M46 156c0-30 10-46 16-58-10-12-12-34 2-48 14-14 58-14 72 0 14 14 12 36 2 48 6 12 16 28 16 58 0 34-24 46-54 46s-54-12-54-46z" fill="url(#${id})" stroke="${dark}" stroke-width="4" stroke-linejoin="round"/>
@@ -1679,6 +2358,8 @@ function boulderSVG(T) {
     <path d="M134 48l40 34 14 60-12 68h-56l24-88-38-28z" fill="#000" opacity=".2"/>
     <path d="M62 116l-22 52 32 42M106 94l38 28-10 40" stroke="${dark}" stroke-width="3" fill="none" opacity=".45" stroke-linejoin="round"/>
     <g fill="${light}" opacity=".5"><circle cx="70" cy="150" r="5"/><circle cx="92" cy="176" r="3.5"/><circle cx="120" cy="150" r="4"/></g>
+    <path d="M20 150l20-56 41-37 50-5" stroke="#fff" stroke-opacity=".5" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="${c}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"><path d="M6 212l4-12 12-4 8 8-2 8z"/><path d="M170 212l2-10 12-5 9 7 1 8z"/></g>
     <circle class="pbody" cx="100" cy="130" r="76" fill="none"/>${CRACKS}
     <circle class="mouth-target" cx="100" cy="130" r="3" fill="none"/></svg>`;
 }
@@ -1762,16 +2443,24 @@ function iceSVG() {
     <path d="M36 212 22 96 64 40h76l40 56-14 116z" fill="url(#${id})" stroke="${dark}" stroke-width="4" stroke-linejoin="round" opacity=".94"/>
     <path d="M64 40 52 104l-16 108M140 40l10 64 16 108M52 104h98" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
     <use href="#nug" x="73" y="120" width="54" height="46" opacity=".8"/>
-    <path d="M70 62l-22 40M90 56l-8 22" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+    <path d="M70 62l-22 40M90 56l-8 22" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+    <path d="M150 104l12 96" stroke="#2f7fb0" stroke-width="3" opacity=".25"/><path d="M40 204h122" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/>
+    <path class="blink" d="M146 62l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/>
     <g fill="#fff" opacity=".8"><circle cx="150" cy="182" r="4"/><circle cx="136" cy="197" r="2.5"/><circle cx="60" cy="190" r="3"/></g>
     <circle class="pbody" cx="100" cy="128" r="78" fill="none"/>${CRACKS}
     <circle class="mouth-target" cx="100" cy="128" r="3" fill="none"/></svg>`;
 }
 function cratesSVG() {
   const c = "#c98444", dark = "#5e3413";
-  const box = (x, y, w, h, r) => `<g transform="rotate(${r} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="${dark}" stroke-width="4"/>
-    <path d="M${x + 5} ${y + 5}L${x + w - 5} ${y + h - 5}M${x + w - 5} ${y + 5}L${x + 5} ${y + h - 5}" stroke="${dark}" stroke-width="5" opacity=".5"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="7" rx="3" fill="#fff" opacity=".28"/></g>`;
+  const gidc = "cr" + gid++, nail = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#3a2410"/><circle cx="${x - 0.8}" cy="${y - 0.8}" r="1" fill="#fff" opacity=".5"/>`;
+  const box = (x, y, w, h, r) => `<g transform="rotate(${r} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#${gidc})" stroke="${dark}" stroke-width="4"/>
+    <path d="M${x + 11} ${y + h * 0.36}h${w - 22}M${x + 11} ${y + h * 0.64}h${w - 22}" stroke="${dark}" stroke-width="2" opacity=".35"/>
+    <path d="M${x + 9} ${y + 9}L${x + w - 9} ${y + h - 9}M${x + w - 9} ${y + 9}L${x + 9} ${y + h - 9}" stroke="#a5672e" stroke-width="9"/><path d="M${x + 9} ${y + 9}L${x + w - 9} ${y + h - 9}M${x + w - 9} ${y + 9}L${x + 9} ${y + h - 9}" stroke="${dark}" stroke-width="9" opacity=".22"/>
+    <rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="3" fill="none" stroke="#e0a264" stroke-width="7"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="3" fill="none" stroke="${dark}" stroke-width="1.5" opacity=".5"/>
+    <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="5" rx="2.5" fill="#fff" opacity=".3"/><rect x="${x + w - 9}" y="${y + 4}" width="5" height="${h - 8}" fill="#000" opacity=".13"/>
+    ${nail(x + 8.5, y + 8.5)}${nail(x + w - 8.5, y + 8.5)}${nail(x + 8.5, y + h - 8.5)}${nail(x + w - 8.5, y + h - 8.5)}</g>`;
   return `<svg class="target solid" data-color="${c}" data-dark="${dark}" viewBox="0 0 200 250" aria-hidden="true" xmlns="${SVGNS}">
+    <defs><linearGradient id="${gidc}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dba060"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="#9c6027"/></linearGradient></defs>
     ${box(28, 172, 76, 72, 0)}${box(104, 178, 68, 66, 0)}${box(60, 102, 76, 72, -4)}${box(72, 38, 64, 66, 6)}
     <use href="#nug" x="82" y="8" width="42" height="34"/>
     <circle class="pbody" cx="100" cy="140" r="86" fill="none"/>${CRACKS}
@@ -1880,28 +2569,39 @@ function sleeperSVG(hue) {
 }
 // what fills a pool on each planet
 const LIQ = { kompis: ["#8fe87a", "#2f8f3a"], tvilling: ["#ff8ac8", "#b0307a"], nastan: ["#ff9a4c", "#c2410c"], nio: ["#8ad0ff", "#2a6fb8"], tio: ["#b8ff5a", "#4f9a14"], lika: ["#6fe0ac", "#1f7a56"], mix: ["#ffbe4c", "#c2630c"], blixt: ["#72ebe3", "#1b8f8a"] };
-const liquidOf = () => LIQ[W.themeId] || LIQ.blixt;
+const liquidOf = () => (W.theme && W.theme.liq) || LIQ[W.themeId] || LIQ.blixt;
 // a ravine (or a pool of goo) cut into the ground band; drawn in real pixels so it fits the scene exactly
 function ravineSVG(Wr, EH, fy, T, kind, fixed, liquid) {
   const R = srand(77), L = Wr * 0.1, Rr = Wr * 0.9, top = 9, id = "rv" + gid++, wall = mixHex(T.ground[1], -35), [lc, ld] = liquidOf();
   const edge = (x0, x1, n) => { const p = []; for (let i = 0; i <= n; i++) { const t = i / n; p.push([(x0 + (x1 - x0) * t + (i && i < n ? (R() - 0.5) * Wr * 0.07 : 0)).toFixed(1), (top + (EH - top) * t).toFixed(1)]); } return p; };
   const le = edge(L, Wr * 0.02, 6), re = edge(Rr, Wr * 0.98, 6).reverse();
   const pit = "M" + le.map(p => p.join(" ")).join("L") + "L" + re.map(p => p.join(" ")).join("L") + "z";
+  const strip = (pts, dx) => "M" + pts.map(p => p.join(" ")).join("L") + "L" + pts.slice().reverse().map(p => (+p[0] + dx).toFixed(1) + " " + p[1]).join("L") + "z";
+  let ledges = "";
+  for (let i = 1; i <= 3; i++) { const y = (top + (EH - top) * (0.07 + i * 0.075)).toFixed(1); ledges += `M${(L + Wr * (0.01 + R() * 0.03)).toFixed(1)} ${y}h${(Wr * (0.07 + R() * 0.07)).toFixed(1)}M${(Rr - Wr * (0.03 + R() * 0.03)).toFixed(1)} ${y}h${(-Wr * (0.06 + R() * 0.06)).toFixed(1)}`; }
   let s = `<svg class="prop ravine${fixed ? " fixed" : ""}" width="${Wr}" height="${EH}" viewBox="0 0 ${Wr} ${EH}" style="overflow:visible" aria-hidden="true" xmlns="${SVGNS}">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wall}"/><stop offset=".55" stop-color="#05060c"/><stop offset="1" stop-color="#000"/></linearGradient>
       <radialGradient id="${id}g" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="${T.accent}" stop-opacity=".55"/><stop offset="1" stop-color="${T.accent}" stop-opacity="0"/></radialGradient>
       <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lc}"/><stop offset="1" stop-color="${ld}"/></linearGradient>
+      <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".82"/><stop offset="1" stop-color="#000"/></linearGradient>
       <clipPath id="${id}c"><path d="${pit}"/></clipPath></defs>
-    <path d="${pit}" fill="url(#${id})"/><path d="${pit}" fill="url(#${id}g)"/>
+    <path d="${pit}" fill="url(#${id})"/>
+    <g clip-path="url(#${id}c)"><path d="${strip(le, Wr * 0.1)}" fill="${mixHex(T.ground[1], 22)}" opacity=".6"/><path d="${strip(re, -Wr * 0.1)}" fill="#000" opacity=".4"/>
+      <path d="${ledges}" stroke="#fff" stroke-opacity=".16" stroke-width="2.5" stroke-linecap="round"/><path d="${ledges}" stroke="#000" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round" transform="translate(0 3)"/></g>
+    <path d="${pit}" fill="url(#${id}f)"/><path d="${pit}" fill="url(#${id}g)"/>
+    <path d="M${L - 3} ${top}h${Rr - L + 6}" stroke="${mixHex(T.ground[1], -55)}" stroke-width="5" stroke-linecap="round"/><path d="M${L - 3} ${top - 2.5}h${Rr - L + 6}" stroke="${mixHex(T.ground[0], 30)}" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
     <path d="M${L} ${top}L${le[1].join(" ")}L${le[2].join(" ")}" stroke="#fff" stroke-opacity=".28" stroke-width="3" fill="none" stroke-linejoin="round"/>
     <path d="M${Rr} ${top}L${re[re.length - 2].join(" ")}L${re[re.length - 3].join(" ")}" stroke="#000" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linejoin="round"/>`;
   const sy = Math.max(top + 12, fy - Math.max(18, Wr * 0.12));   // the surface of the goo, a little below the path
   if (liquid) {
     const q = Wr / 8; let bub = "";
     for (let i = 0; i < 5; i++) bub += `<circle class="bubl" cx="${(Wr * (0.2 + 0.15 * i)).toFixed(1)}" cy="${(sy + 14 + (i % 2) * 12).toFixed(1)}" r="${3 + (i % 3) * 1.5}" fill="#fff" opacity=".7" style="animation-delay:${(-i * 0.35).toFixed(2)}s"/>`;
-    s += `<g clip-path="url(#${id}c)"><rect x="0" y="${sy}" width="${Wr}" height="${EH}" fill="url(#${id}l)"/>
-      <path d="M0 ${sy + 2}q${q} -6 ${q * 2} 0t${q * 2} 0t${q * 2} 0t${q * 2} 0" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6"/>
-      <path d="M0 ${sy + 26}q${q} -5 ${q * 2} 0t${q * 2} 0t${q * 2} 0t${q * 2} 0" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>${bub}</g>`;
+    const wave = (y, a) => `M${-2 * q} ${y}q${q} ${-a} ${q * 2} 0` + `t${q * 2} 0`.repeat(5);
+    s += `<g clip-path="url(#${id}c)"><rect x="0" y="${sy}" width="${Wr}" height="${EH}" fill="url(#${id}l)"/><rect x="0" y="${sy}" width="${Wr}" height="16" fill="#fff" opacity=".2"/>
+      <rect x="0" y="${sy}" width="${Wr * 0.12}" height="${EH}" fill="#000" opacity=".16"/><rect x="${Wr * 0.88}" y="${sy}" width="${Wr * 0.12}" height="${EH}" fill="#000" opacity=".24"/>
+      <path class="wv" style="--wq:${(q * 2).toFixed(1)}px" d="${wave(sy + 2, 6)}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".7"/>
+      <path class="wv" style="--wq:${(q * 2).toFixed(1)}px;animation-duration:3.6s;animation-direction:reverse" d="${wave(sy + 26, 5)}" stroke="#fff" stroke-width="2" fill="none" opacity=".28"/>
+      <path d="M${Wr * 0.3} ${sy + 44}h${Wr * 0.1}M${Wr * 0.58} ${sy + 58}h${Wr * 0.14}M${Wr * 0.2} ${sy + 76}h${Wr * 0.08}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>${bub}</g>`;
   } else s += `<path d="M${L + 4} ${top + 10}h${Rr - L - 8}M${L + 1} ${top + 24}h${Rr - L - 2}" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>`;
   const x0 = L - 8, x1 = Rr + 8;
   const post = x => `<rect x="${(x - 4).toFixed(1)}" y="${fy - 40}" width="8" height="48" rx="3" fill="#8a5a2b" stroke="#4a2d12" stroke-width="2"/>`;
@@ -2040,7 +2740,7 @@ const sfx = (() => {
 const KEY = "supervilmer-v1";
 function freshSave() {
   return { stars: {}, nuggets: 0, best: 0, rounds: {}, money: 0, owned: { "suit-bla": true, "shoe-rod": true },
-           equip: { suit: "bla", hat: null, shoes: "rod", weapon: null }, perfect: {}, kingSeen: false, goldUnlocked: false, pos: 0, unlockAll: false };
+           equip: { suit: "bla", hat: null, shoes: "rod", weapon: null }, perfect: {}, kingSeen: false, goldUnlocked: false, pos: 0, unlockAll: false, stats: {}, bestG: {}, gpos: {}, gifts: {}, dn: 2 };
 }
 const S = {
   save: freshSave(), muted: false, n: 7,
@@ -2048,6 +2748,7 @@ const S = {
   prob: null, input: "", tries: 0, busy: true, recent: [], blixt: null, timers: [], run: 0, count: 0, target: null,
   walking: false, pending: null, plan: null, monBag: null, deck: null,
   review: [], cur: { failed: false, rev: false, prob: null }, idleAt: 0, ambAt: 0, bags: null,
+  gal: null, ins: null, box: 0, col: null, nuts: null, nutAll: null, cracked: 0,
 };
 function load() {
   try {
@@ -2066,7 +2767,7 @@ function load() {
 function migrateSave() {
   const sv = S.save, f = freshSave();
   if (typeof sv.money !== "number") sv.money = 0;
-  for (const k of ["owned", "equip", "perfect"]) if (!sv[k] || typeof sv[k] !== "object") sv[k] = f[k];
+  for (const k of ["owned", "equip", "perfect", "stats", "bestG", "gpos", "gifts"]) if (!sv[k] || typeof sv[k] !== "object") sv[k] = f[k];
   sv.owned["suit-bla"] = true; sv.owned["shoe-rod"] = true;
   for (const k of Object.keys(f.equip)) if (!(k in sv.equip)) sv.equip[k] = f.equip[k];
 }
@@ -2124,6 +2825,25 @@ const THEMES = {
   blixt: { seed: 91, sky: ["#02040e", "#0a1a3a", "#1a5a7a"], neb: ["#62e3db", "#6aa8ff", "#f5ad3c"], haze: "#62e3db", far: "#0e2a44", mid: "#123a52", ground: ["#2a6a7a", "#0a2030"], path: "#bff3ee", accent: "#62e3db", deco: ["crystal", "antenna", "rock"], crystal: "#8ff0ea", boulder: "#5a8f98", door: "#2a6a7a", fore: "#041018", tech: true,
     bodies: [{ k: "planet", x: 0.74, y: 0.24, r: 0.11, col: "#62e3db", ring: true }] },
 };
+// the new planets borrow a landscape from one of the first seven and turn its colours round the colour wheel
+function hueTurn(hex, deg) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let h = 0, sat = 0;
+  if (d) { sat = d / (1 - Math.abs(2 * l - 1)); h = (mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; }
+  h = (((h + deg) % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const rgb = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + rgb.map(v => Math.max(0, Math.min(255, Math.round((v + m) * 255))).toString(16).padStart(2, "0")).join("");
+}
+function themeFrom(base, deg, seed) {
+  const turn = v => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? hueTurn(v, deg) : Array.isArray(v) ? v.map(turn) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, turn(x)])) : v);
+  const T = turn(THEMES[base]);
+  T.seed = seed; T.liq = LIQ[base].map(c => hueTurn(c, deg));
+  T.bodies = T.bodies.map(b => Object.assign({}, b, { x: 1 - b.x }));
+  return T;
+}
+GALAXIES.slice(1).flatMap(g => g.planets).concat(NUT).forEach((p, i) => { THEMES[p.id] = themeFrom(p.theme[0], p.theme[1], 101 + i * 13); });
 const W = { k: 0, scroll: 0, layers: [], sky: null, fore: null, foreH: 40, tile: 900, w: 0, h: 0, G: 40, rw: 40, top: 0, feet: 0, U: 200, D: 400, stopX: 300, heroX: 80, dpr: 1, themeId: "kompis", theme: null, dirty: false };
 const bgC = $("#bg"), bgX = bgC.getContext("2d"), fgC = $("#fgc"), fgX = fgC.getContext("2d");
 function srand(seed) { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
@@ -2165,6 +2885,13 @@ function paintBody(x, b, w, top, h) {
   const cx = b.x * w, cy = b.y * top, r = b.r * Math.min(w, h * 1.3);
   glow(x, cx, cy, r * (b.k === "sun" ? 3.4 : 1.9), b.col, b.k === "sun" ? 0.5 : 0.22);
   if (b.k === "sun") {
+    x.save(); x.globalCompositeOperation = "lighter"; x.translate(cx, cy);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * 6.283 + 0.3, wd = 0.045 + (i % 3) * 0.03, L = r * (4.2 + (i % 4) * 1.3), g = x.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L);
+      g.addColorStop(0, css(b.col, 0.2)); g.addColorStop(1, css(b.col, 0));
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - wd) * L, Math.sin(a - wd) * L); x.lineTo(Math.cos(a + wd) * L, Math.sin(a + wd) * L); x.closePath(); x.fill();
+    }
+    x.restore();
     const sg = x.createRadialGradient(cx, cy, 0, cx, cy, r); sg.addColorStop(0, "#fff"); sg.addColorStop(0.55, css(mixA(b.col, "#ffffff", 0.5))); sg.addColorStop(1, b.col);
     x.fillStyle = sg; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.fill(); return;
   }
@@ -2205,6 +2932,11 @@ function paintSky(T, R) {
     x.beginPath(); x.arc(sx, sy, r, 0, 6.283); x.fill();
     if (big) { x.strokeStyle = `rgba(255,255,255,${(0.4 * fade).toFixed(2)})`; x.lineWidth = 0.7; x.beginPath(); x.moveTo(sx - r * 4, sy); x.lineTo(sx + r * 4, sy); x.moveTo(sx, sy - r * 4); x.lineTo(sx, sy + r * 4); x.stroke(); }
   }
+  // a slanting band of star dust across the sky
+  x.save(); x.translate(w * 0.5, top * 0.36); x.rotate(-0.32);
+  for (let i = 0; i < 5; i++) { const g = x.createRadialGradient((i - 2) * w * 0.22, 0, 0, (i - 2) * w * 0.22, 0, w * 0.2); g.addColorStop(0, css(T.neb[i % T.neb.length], 0.1)); g.addColorStop(1, css(T.neb[i % T.neb.length], 0)); x.fillStyle = g; x.save(); x.scale(1, 0.34); x.fillRect(-w, -w, w * 2, w * 2); x.restore(); }
+  for (let i = 0; i < Math.round(w * 0.36); i++) { const px = (R() - 0.5) * w * 1.5, py = (R() + R() + R() - 1.5) * top * 0.1; x.fillStyle = `rgba(255,255,255,${(0.15 + R() * 0.5).toFixed(2)})`; x.fillRect(px, py, 0.6 + R() * 1.1, 0.6 + R() * 1.1); }
+  x.restore();
   for (const b of T.bodies) paintBody(x, b, w, top, h);
   const hz = x.createLinearGradient(0, top - h * 0.34, 0, top + 10);
   hz.addColorStop(0, css(T.haze, 0)); hz.addColorStop(1, css(T.haze, 0.5));
@@ -2316,19 +3048,33 @@ function paintMid(T, R) {
 function paintGround(T, R) {
   const { h, top, tile, G, feet } = W, rw = W.rw, [c, x] = mkC(tile, h, W.dpr);
   const n = mkNoise(R, tile, [2, 5, 9, 14]), edge = px => top + 3 + n(px) * 3.2;
-  x.beginPath(); x.moveTo(0, h); for (let px = 0; px <= tile; px += 6) x.lineTo(px, edge(px)); x.lineTo(tile, h); x.closePath();
+  // every outline runs a little past both ends of the tile, so no gap can open where two tiles meet
+  const along = (f, st) => { for (let px = -st; px <= tile + st; px += st) x.lineTo(px, f(px)); };
+  x.beginPath(); x.moveTo(-6, h); along(edge, 6); x.lineTo(tile + 12, h); x.closePath();
   const gr = x.createLinearGradient(0, top, 0, h); gr.addColorStop(0, css(mixA(T.ground[0], T.haze, 0.25))); gr.addColorStop(0.3, T.ground[0]); gr.addColorStop(1, T.ground[1]);
   x.fillStyle = gr; x.fill();
-  x.strokeStyle = css(T.accent, 0.6); x.lineWidth = 2; x.beginPath(); for (let px = 0; px <= tile; px += 6) (px ? x.lineTo(px, edge(px)) : x.moveTo(px, edge(px))); x.stroke();
+  const hs = x.createLinearGradient(0, top, 0, top + G * 0.42); hs.addColorStop(0, "rgba(0,0,0,.3)"); hs.addColorStop(1, "rgba(0,0,0,0)");
+  x.save(); x.globalCompositeOperation = "source-atop"; x.fillStyle = hs; x.fillRect(0, top - 4, tile, G * 0.42 + 4); x.restore();
+  x.strokeStyle = css(T.accent, 0.6); x.lineWidth = 2; x.beginPath(); x.moveTo(-12, edge(-12)); along(edge, 6); x.stroke();
+  // what grows or lies along the far edge of the ground
+  if (!T.tech) for (let px = 0; px < tile; px += 7 + R() * 9) {
+    const k = R(), k2 = R(), y = edge(px);
+    wrapX(px, tile, 30, q => {
+      if (T.snow) { x.fillStyle = `rgba(255,255,255,${(0.35 + k * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(q, y + 1.5, 6 + k * 9, 2 + k2 * 2.4, 0, 0, 6.283); x.fill(); }
+      else if (T.leaf) { x.strokeStyle = css(mixA(T.leaf, k > 0.5 ? T.accent : "#000000", 0.25)); x.lineWidth = 1.7; x.lineCap = "round"; for (let j = -1; j <= 1; j++) { x.beginPath(); x.moveTo(q + j * 2, y + 2); x.quadraticCurveTo(q + j * 3, y - 3 - k * 3, q + j * 5 + (k2 - 0.5) * 3, y - 5 - k * 6); x.stroke(); } }
+      else if (T.crystal) { if (k > 0.72) { const hh = 6 + k2 * 10; x.fillStyle = css(mixA(T.crystal, "#ffffff", 0.35), 0.9); x.beginPath(); x.moveTo(q - 3, y + 2); x.lineTo(q + (k2 - 0.5) * 4, y - hh); x.lineTo(q + 3.5, y + 2); x.closePath(); x.fill(); x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.moveTo(q + (k2 - 0.5) * 4, y - hh); x.lineTo(q + 3.5, y + 2); x.lineTo(q + 0.6, y + 2); x.closePath(); x.fill(); } }
+      else if (k > 0.45) { x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); x.ellipse(q + 1, y + 1.6, 3 + k2 * 4, 1.6 + k2 * 1.6, 0, 0, 6.283); x.fill(); x.fillStyle = css(mixA(T.ground[0], "#ffffff", 0.3)); x.beginPath(); x.ellipse(q, y, 3 + k2 * 4, 1.6 + k2 * 1.6, 0, 0, 6.283); x.fill(); }
+    });
+  }
   // speckle
   for (let i = 0; i < tile * 0.7; i++) { const px = R() * tile, py = top + 8 + R() * (h - top - 8), d = (py - top) / (h - top); x.fillStyle = R() > 0.5 ? `rgba(255,255,255,${(0.05 + 0.08 * R()).toFixed(2)})` : `rgba(0,0,0,${(0.06 + 0.1 * R()).toFixed(2)})`; x.fillRect(px, py, 1 + d * 2.5, 1 + d * 1.2); }
   // the road Super-Vilmer walks on
   const nr = mkNoise(R, tile, [3, 7, 12]), y1 = px => feet - rw * 0.5 + nr(px) * 2.5, y2 = px => feet + rw * 0.46 + nr(px + 40) * 3;
-  x.beginPath(); for (let px = 0; px <= tile; px += 8) (px ? x.lineTo(px, y1(px)) : x.moveTo(px, y1(px))); for (let px = tile; px >= 0; px -= 8) x.lineTo(px, y2(px)); x.closePath();
+  x.beginPath(); x.moveTo(-16, y1(-16)); along(y1, 8); for (let px = tile + 16; px >= -16; px -= 8) x.lineTo(px, y2(px)); x.closePath();
   const rg = x.createLinearGradient(0, feet - rw * 0.5, 0, feet + rw * 0.46); rg.addColorStop(0, css(T.path, 0.5)); rg.addColorStop(1, css(mixA(T.path, T.ground[1], 0.45), 0.6));
   x.fillStyle = rg; x.fill();
-  x.strokeStyle = css(mixA(T.path, "#ffffff", 0.4), 0.55); x.lineWidth = 1.5; x.beginPath(); for (let px = 0; px <= tile; px += 8) (px ? x.lineTo(px, y1(px)) : x.moveTo(px, y1(px))); x.stroke();
-  x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3; x.beginPath(); for (let px = 0; px <= tile; px += 8) (px ? x.lineTo(px, y2(px)) : x.moveTo(px, y2(px))); x.stroke();
+  x.strokeStyle = css(mixA(T.path, "#ffffff", 0.4), 0.55); x.lineWidth = 1.5; x.beginPath(); x.moveTo(-16, y1(-16)); along(y1, 8); x.stroke();
+  x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3; x.beginPath(); x.moveTo(-16, y2(-16)); along(y2, 8); x.stroke();
   if (T.tech) {
     x.strokeStyle = "rgba(0,0,0,.3)"; x.lineWidth = 2;
     for (let px = 20; px < tile; px += 64) { x.beginPath(); x.moveTo(px + 10, feet - rw * 0.5); x.lineTo(px - 10, feet + rw * 0.46); x.stroke(); }
@@ -2339,7 +3085,8 @@ function paintGround(T, R) {
       const px = R() * tile, py = feet - rw * 0.4 + R() * rw * 0.78, d = 0.6 + ((py - (feet - rw * 0.4)) / (rw * 0.78)) * 0.7, sw = (7 + R() * 9) * d, rh = sw * 0.36, tint = 0.25 + R() * 0.2;
       wrapX(px, tile, 24, q => {
         x.fillStyle = "rgba(0,0,0,.2)"; x.beginPath(); x.ellipse(q + 1, py + 1.5, sw, rh, 0, 0, 6.283); x.fill();
-        x.fillStyle = css(mixA(T.path, "#ffffff", tint), 0.75); x.beginPath(); x.ellipse(q, py, sw, rh, 0, 0, 6.283); x.fill();
+        x.fillStyle = css(mixA(T.path, "#ffffff", tint), 0.8); x.beginPath(); x.ellipse(q, py, sw, rh, 0, 0, 6.283); x.fill();
+        x.fillStyle = "rgba(255,255,255,.3)"; x.beginPath(); x.ellipse(q - sw * 0.22, py - rh * 0.3, sw * 0.5, rh * 0.36, 0, 0, 6.283); x.fill();
       });
     }
   }
@@ -2400,10 +3147,10 @@ function buildWorld(themeId, keep) {
   // the ground takes the lower third; G is how far the path lies above the bottom edge
   const G = Math.round(Math.max(30, Math.min(200, h * 0.17))), top = h - G * 2, dpr = Math.min(2, window.devicePixelRatio || 1);
   // everything on the path is sized in hero heights (U); keep the tallest things clear of the question sign
-  const sg = $("#sign"), empty = !sg.firstChild;
-  if (empty) sg.innerHTML = '<div class="eq"><span class="num">8</span></div>';
+  const sg = $("#sign"), probe = S.planet && S.planet.probe ? S.planet.probe() : null, swap = !!probe || !sg.firstChild, was = sg.innerHTML, tall = sg.classList.contains("tall");
+  if (swap) { sg.innerHTML = probe ? signHTML(probe, true) : '<div class="eq"><span class="num">8</span></div>'; sg.classList.toggle("tall", !!probe && probe.kind === "col"); }
   const signBottom = Math.round($("#signwrap").getBoundingClientRect().bottom - sc.getBoundingClientRect().top);
-  if (empty) sg.innerHTML = "";
+  if (swap) { sg.innerHTML = was; sg.classList.toggle("tall", tall); }
   sc.style.setProperty("--signb", signBottom + "px");
   const T = THEMES[themeId] || THEMES.blixt, U = Math.min(h * 0.36, 340, w * 0.4, Math.max(90, (h - G - signBottom - 4) / 1.1));
   Object.assign(W, { w, h, G, top, feet: h - G, dpr, U, rw: Math.min(G, U * 0.34), themeId, theme: T, stopX: w * 0.8, D: Math.max(w * 0.95, 360),
@@ -2418,9 +3165,19 @@ function buildWorld(themeId, keep) {
   Object.assign($("#heroShadow").style, { left: hl + hw * 0.2 + "px", width: hw * 0.56 + "px", bottom: G - 9 + "px" });
   W.heroX = hl + hw * 0.47;
   sc.style.setProperty("--mote", T.accent);
+  let hz = sc.querySelector(".hazeband");
+  if (!hz) { hz = document.createElement("i"); hz.className = "hazeband"; sc.insertBefore(hz, $("#world")); }
+  Object.assign(hz.style, { top: top - h * 0.13 + "px", height: h * 0.17 + "px", background: `radial-gradient(closest-side at 30% 60%,${css(T.haze, 0.5)},${css(T.haze, 0)}),radial-gradient(closest-side at 72% 50%,${css(T.haze, 0.42)},${css(T.haze, 0)})` });
   if (!keep) {
     $("#world").innerHTML = ""; $("#fx").innerHTML = ""; W.k = 0; W.scroll = 0;
-    sc.querySelectorAll(".mote").forEach(m => m.remove());
+    sc.querySelectorAll(".mote,.twk").forEach(m => m.remove());
+    if (!reduced) for (let i = 0, g = 0; i < 12 && g < 80; g++) {
+      const fx = 0.03 + Math.random() * 0.94, fy = 0.03 + Math.random() * 0.24;
+      if (T.bodies.some(b => Math.hypot(fx * w - b.x * w, fy * h - b.y * top) < b.r * Math.min(w, h * 1.3) * 1.5)) continue;
+      const m = document.createElement("i"); m.className = "twk"; i++;
+      Object.assign(m.style, { left: (fx * 100).toFixed(1) + "%", top: (fy * 100).toFixed(1) + "%", animationDelay: (-Math.random() * 3).toFixed(2) + "s", animationDuration: (1.8 + Math.random() * 2.4).toFixed(1) + "s" });
+      sc.insertBefore(m, $("#world"));
+    }
     if (!reduced) for (let i = 0; i < 9; i++) {
       const m = document.createElement("i"); m.className = "mote";
       Object.assign(m.style, { left: 8 + Math.random() * 88 + "%", top: 22 + Math.random() * 50 + "%", animationDelay: (-Math.random() * 7).toFixed(2) + "s", animationDuration: (5 + Math.random() * 5).toFixed(1) + "s" });
@@ -2577,9 +3334,9 @@ function spawnNext(type, extra) {
 }
 
 
-/* ================= the 20-second clock: monsters creep closer, and something silly happens when the time runs out ================= */
-const QTIME = 20000;
-const CK = { left: 0, on: false, last: 0, raf: 0, sec: -1, back: null };
+/* ================= the clock (40 seconds, more for the longer kinds): monsters creep closer, and something silly happens when the time runs out ================= */
+const QTIME = 40000;
+const CK = { left: 0, total: QTIME, on: false, last: 0, raf: 0, sec: -1, back: null };
 const creeps = t => t.type === "alien" || t.kind === "bus";
 // how far a monster has to go to reach him
 function creepDist(t) {
@@ -2587,7 +3344,7 @@ function creepDist(t) {
   return Math.max(0, W.stopX - (t.w || W.U * 0.8) / 2 - (W.w * 0.04 + hw * 0.74) + W.U * 0.06);
 }
 function paintClock() {
-  const f = Math.max(0, CK.left / QTIME), sec = Math.max(0, Math.ceil(CK.left / 1000)), c = $("#clock"), t = S.target;
+  const f = Math.max(0, CK.left / CK.total), sec = Math.max(0, Math.ceil(CK.left / 1000)), c = $("#clock"), t = S.target;
   $("#clockBar").style.transform = `scaleX(${f.toFixed(3)})`;
   if (sec === CK.sec) return;
   CK.sec = sec; $("#clockSec").textContent = sec;
@@ -2598,7 +3355,8 @@ function paintClock() {
 function startClock() {
   if (S.mode !== "planet") return;
   const t = S.target;
-  CK.left = QTIME; CK.on = true; CK.sec = -1; CK.back = null;
+  CK.total = (S.prob && S.prob.time) || QTIME;
+  CK.left = CK.total; CK.on = true; CK.sec = -1; CK.back = null;
   t.off = 0; t.offMax = creeps(t) ? creepDist(t) : 0;
   if (t.offMax) { shiftEnc(t); t.el.classList.add("creep"); }
   $("#clock").classList.remove("hide");
@@ -2626,7 +3384,7 @@ function clockLoop(now) {
   if (!CK.on || S.busy || !S.prob || S.mode !== "planet" || $("#over").classList.contains("on")) return;
   CK.left -= dt;
   const t = S.target;
-  if (t.offMax) { t.offMax = creepDist(t); t.off = t.offMax * Math.min(1, 1 - CK.left / QTIME); shiftEnc(t); }
+  if (t.offMax) { t.offMax = creepDist(t); t.off = t.offMax * Math.min(1, 1 - CK.left / CK.total); shiftEnc(t); }
   paintClock();
   if (now >= S.idleAt) playIdle(now);
   if (CK.left <= 0) onTimeout();
@@ -2635,7 +3393,7 @@ function clockLoop(now) {
 // a miss, by a wrong answer or by the clock: it counts once per stop, and the question will come back later
 function fail() {
   S.tries++;
-  if (!S.cur.failed) { S.cur.failed = true; S.mistakes++; if (S.fed > 0) saveRound(); }
+  if (!S.cur.failed) { S.cur.failed = true; S.mistakes++; record(S.prob, false); if (S.fed > 0) saveRound(); }
   S.streak = 0;
 }
 // the same question again, straight away, until it is right
@@ -2644,7 +3402,7 @@ function repeatQuestion() {
   const t = S.target, run = S.run;
   const go = () => {
     if (run !== S.run) return;
-    S.input = ""; renderSign();
+    clearInput(); renderSign();
     if (S.tries === 1) { say("Titta på ledtråden!", true); showHint(false); } else { say("Här är svaret.", true); showHint(true); }
     S.busy = false; startClock();
   };
@@ -2654,7 +3412,7 @@ const TIMEUP = ["Tiden tog slut!", "Oj, tiden gick ut!", "För sent!"];
 let lastGag = "";
 function onTimeout() {
   const p = S.prob;
-  if (p.kind !== "yn" && S.input !== "" && parseInt(S.input, 10) === p.answer) return onRight();   // the right number was typed in, only OK was missing
+  if (p.kind !== "yn" && typedRight()) return onRight();   // the right number was typed in, only OK was missing
   S.busy = true; stopClock(); stopIdle(); hideHint();
   fail(); sfx.bad();
   say(pick(TIMEUP), true);
@@ -3287,16 +4045,28 @@ function renderStart() {
   $("#startNug").innerHTML = n > 0 ? `<span class="nug-count">${nugIcon()}${n}</span>&nbsp; nuggets kastade hittills` : "";
 }
 
-/* ---------- the space map: one route from the base, past seven planets, to the Gold planet ---------- */
-const ROUTE = { h: 1660, stops: [[200, 78], [104, 242], [296, 422], [104, 602], [296, 782], [104, 962], [296, 1142], [104, 1322], [204, 1500]] };
+/* ---------- the space map: first the galaxies, then one road through each of them ---------- */
 const starsOf = p => S.save.stars[p.id] || 0;
-const isOpen = i => i === 0 || !!S.save.unlockAll || starsOf(PLANETS[i]) > 0 || starsOf(PLANETS[i - 1]) > 0 || !!(S.save.rounds[PLANETS[i].id] && S.save.rounds[PLANETS[i].id].fed > 0);
+const curGal = () => GALAXIES[S.gal || 0];
+const isOpen = (i, g = curGal()) => i === 0 || !!S.save.unlockAll || starsOf(g.planets[i]) > 0 || starsOf(g.planets[i - 1]) > 0 || !!(S.save.rounds[g.planets[i].id] && S.save.rounds[g.planets[i].id].fed > 0);
 const allPerfect = () => PLANETS.every(p => S.save.perfect[p.id]);
-function mapTarget() {   // the stop Super-Vilmer has reached: 1–7 = planets, 8 = the Gold planet
-  if (S.save.kingSeen) return 8;
-  let i = 0; while (i < 6 && starsOf(PLANETS[i]) > 0) i++;
+// where the stops lie: the start, the planets in a zigzag and, in the first galaxy, the Gold planet
+function routeOf(g) {
+  const n = g.planets.length, stops = [[200, 78]];
+  for (let i = 0; i < n; i++) stops.push([i % 2 ? 296 : 104, 242 + i * 180]);
+  if (g.goal) stops.push([204, 240 + n * 180]);
+  return { stops, h: g.goal ? 400 + n * 180 : 372 + (n - 1) * 180 };
+}
+function mapTarget(g = curGal()) {   // the stop Super-Vilmer has reached: 1 to n = planets, n + 1 = the Gold planet
+  const n = g.planets.length;
+  if (g.goal && S.save.kingSeen) return n + 1;
+  let i = 0; while (i < n - 1 && starsOf(g.planets[i]) > 0) i++;
   return i + 1;
 }
+const getPos = g => (g.goal ? S.save.pos : S.save.gpos[g.id]);
+const setPos = (g, v) => { if (g.goal) S.save.pos = v; else S.save.gpos[g.id] = v; };
+const bestOf = (g = curGal()) => (g.goal ? S.save.best : S.save.bestG[g.id]) || 0;
+const setBest = (v, g = curGal()) => { if (g.goal) S.save.best = v; else S.save.bestG[g.id] = v; };
 const LOCK = `<svg class="lockI" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffd04d" stroke="#7a5a08" stroke-width="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffd04d" stroke-width="2.6"/><circle cx="12" cy="16" r="2" fill="#7a5a08"/></svg>`;
 function baseSVG() {
   return `<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="${SVGNS}"><ellipse cx="50" cy="82" rx="44" ry="10" fill="#33455c" stroke="#1d2a3a" stroke-width="2.5"/>
@@ -3315,62 +4085,99 @@ function goalNodeSVG(open) {
       <path d="M10 11c4-4 10-4 14-3" stroke="#fffbe6" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="29" cy="9" r="1.2"/><circle cx="12" cy="24" r=".9"/></g></g>
     <path d="M72 46l4-24 13 13 11-20 11 20 13-13 4 24z" fill="#ffd04d" stroke="#c98a12" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="38" r="4" fill="#e63946"/><circle cx="84" cy="40" r="3" fill="#62e3db"/><circle cx="116" cy="40" r="3" fill="#62e3db"/></svg>`;
 }
+// a little spiral galaxy in the galaxy's own colour, with some of its planets
+function galSVG(g, gi) {
+  const R = srand(77 + gi * 31), c = g.color;
+  let s = `<svg viewBox="0 0 120 120" aria-hidden="true" xmlns="${SVGNS}"><defs><radialGradient id="gg${gi}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".2" stop-color="${c}" stop-opacity=".8"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+    <g transform="rotate(${-22 + gi * 15} 60 60)"><ellipse cx="60" cy="60" rx="57" ry="35" fill="url(#gg${gi})"/>`;
+  for (let a = 0; a < 2; a++) {
+    let d = "";
+    for (let k = 0; k <= 26; k++) { const t = k / 26, ang = a * Math.PI + t * 4.6, r = 5 + t * 47; d += `${k ? "L" : "M"}${(60 + Math.cos(ang) * r).toFixed(1)} ${(60 + Math.sin(ang) * r * 0.6).toFixed(1)}`; }
+    s += `<path d="${d}" fill="none" stroke="${mixHex(c, 45)}" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75" stroke-dasharray="1 5"/>`;
+  }
+  s += `</g>`;
+  for (let k = 0; k < 14; k++) s += `<circle cx="${(8 + R() * 104).toFixed(1)}" cy="${(8 + R() * 104).toFixed(1)}" r="${(0.6 + R() * 1.2).toFixed(1)}" fill="#fff" opacity="${(0.4 + R() * 0.6).toFixed(2)}"/>`;
+  g.planets.slice(0, 5).forEach((p, k) => { const ang = 0.6 + k * 1.3, r = 27 + (k % 3) * 9; s += `<circle cx="${(60 + Math.cos(ang) * r).toFixed(1)}" cy="${(60 + Math.sin(ang) * r * 0.62).toFixed(1)}" r="${5 - (k % 2)}" fill="${p.color}" stroke="#0a1826" stroke-width="1.2"/>`; });
+  return s + `</svg>`;
+}
+function renderGalaxies() {
+  $("#gals").innerHTML = GALAXIES.map((g, i) => {
+    const n = g.planets.length, st = g.planets.reduce((a, p) => a + starsOf(p), 0), done = g.planets.filter(p => starsOf(p) > 0).length;
+    return `<button class="gal${g.soon ? " soon" : ""}" data-g="${i}" style="--gc:${g.color}">${galSVG(g, i)}<span class="gt"><b>${g.name}</b><span class="skill">${g.skill}</span>
+      <span class="prog">${g.soon ? "Kommer snart" : `${starSVG(true, 18)} ${st} av ${n * 3} · ${done} av ${n} planeter klara`}</span></span></button>`;
+  }).join("");
+  const nuts = nutList().length;
+  $("#nutTxt").textContent = nuts >= NUT_MIN ? `${nuts} tal att knäcka` : `Öppnas efter ${NUT_MIN} fel`;
+  $("#nutBtn").classList.toggle("locked", nuts < NUT_MIN);
+  try { $("#mapScroll").scrollTop = 0; } catch (e) {}
+}
 let mapAnim = 0;
 function renderMap(opts = {}) {
-  const token = ++mapAnim;
+  const token = ++mapAnim, g = S.gal == null ? null : GALAXIES[S.gal];
   $("#mapHero").innerHTML = heroSVG();
   $("#mapNug").innerHTML = moneyHTML(S.save.money);
   $("#shopTxt").textContent = "Köp nya saker";
   if (S.save.welcome) { S.save.welcome = false; persist(); setTimeout(() => toast("Välkomstgåva: 10 nuggetpengar att handla för i affären!"), 400); }
-  $("#blixtTxt").textContent = S.save.best > 0 ? `Rekord: ${S.save.best}` : "60 sekunder!";
   $("#unlockBtn").textContent = S.save.unlockAll ? "Lås planeterna igen" : "Lås upp alla planeter";
-  const H = ROUTE.h, st = ROUTE.stops, pct = y => ((y / H) * 100).toFixed(2) + "%", target = mapTarget();
-  let pos = S.save.pos;
-  if (!(pos >= 0) || pos > target) pos = S.save.pos = target;
-  if (pos < target) { S.save.pos = target; persist(); }   // the flight below is only for show
+  $("#map").classList.toggle("galview", !g);
+  $("#mapTitle").textContent = g ? g.name : "Rymdkartan";
+  renderHard();
+  if (!g) return renderGalaxies();
+  const P = g.planets, N = P.length, best = bestOf(g);
+  $("#blixtTxt").textContent = best > 0 ? `Rekord: ${best}` : "60 sekunder!";
+  const R = routeOf(g), H = R.h, st = R.stops, GI = g.goal ? N + 1 : -1, pct = y => ((y / H) * 100).toFixed(2) + "%", target = mapTarget(g);
+  let pos = getPos(g);
+  if (!(pos >= 0) || pos > target) { pos = target; setPos(g, pos); }
+  if (pos < target) { setPos(g, target); persist(); }   // the flight below is only for show
   const legD = j => { const [ax, ay] = st[j], [bx, by] = st[j + 1]; return `M${ax} ${ay}C${ax} ${ay + 86} ${bx} ${by - 86} ${bx} ${by}`; };
   let svg = `<svg class="trail" viewBox="0 0 400 ${H}" aria-hidden="true" xmlns="${SVGNS}"><defs>
     <radialGradient id="nbA"><stop offset="0" stop-color="#62e3db" stop-opacity=".2"/><stop offset="1" stop-color="#62e3db" stop-opacity="0"/></radialGradient>
-    <radialGradient id="nbB"><stop offset="0" stop-color="#f5ad3c" stop-opacity=".2"/><stop offset="1" stop-color="#f5ad3c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="nbB"><stop offset="0" stop-color="${g.color}" stop-opacity=".2"/><stop offset="1" stop-color="${g.color}" stop-opacity="0"/></radialGradient>
     <radialGradient id="nbC"><stop offset="0" stop-color="#c493ff" stop-opacity=".22"/><stop offset="1" stop-color="#c493ff" stop-opacity="0"/></radialGradient>
     <linearGradient id="cmt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#dff8ff" stop-opacity=".9"/></linearGradient></defs>`;
-  [[70, 330, 190, "A"], [340, 640, 210, "C"], [60, 930, 200, "B"], [340, 1230, 220, "A"], [200, 1500, 260, "B"]].forEach(([x, y, r, k]) => { svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#nb${k})"/>`; });
+  for (let y = 330, k = 0; y < H + 100; y += 300, k++) svg += `<circle cx="${k % 2 ? 340 : 66}" cy="${Math.min(y, H - 160)}" r="${190 + (k % 3) * 14}" fill="url(#nb${"ACB"[k % 3]})"/>`;
   // little things floating in space
-  [[330, 150, 1.2], [44, 470, 1], [356, 520, 0.8], [226, 690, 1.1], [40, 780, 0.9], [366, 900, 1.2], [210, 1060, 0.9], [36, 1180, 1.1], [352, 1400, 1]].forEach(([x, y, s]) => {
-    svg += `<path d="M${x} ${y - 9 * s}l${2.4 * s} ${6.6 * s} ${6.6 * s} ${2.4 * s}-${6.6 * s} ${2.4 * s}-${2.4 * s} ${6.6 * s}-${2.4 * s}-${6.6 * s}-${6.6 * s}-${2.4 * s} ${6.6 * s}-${2.4 * s}z" fill="#fff" opacity=".7"/>`;
-  });
-  svg += `<g transform="translate(322 318) rotate(-24)"><rect x="-70" y="-4" width="70" height="8" rx="4" fill="url(#cmt)"/><circle r="7" fill="#eafcff"/></g>
-    <g fill="#7c8799" stroke="#444e5e" stroke-width="1.5"><ellipse cx="346" cy="884" rx="13" ry="9" transform="rotate(-20 346 884)"/><ellipse cx="370" cy="898" rx="7" ry="5"/><ellipse cx="328" cy="904" rx="5" ry="4"/><ellipse cx="358" cy="868" rx="4" ry="3"/></g>
-    <g transform="translate(14 1034) scale(.55)">${ufoSVG().replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`;
-  for (let j = 0; j < 8; j++) {
-    const open = j === 0 ? true : j === 7 ? allPerfect() : isOpen(j), done = j < pos;
+  const RS = srand(5 + (S.gal || 0) * 97);
+  for (let y = 150; y < H - 60; y += 150) {
+    const x = RS() < 0.5 ? 30 + RS() * 40 : 330 + RS() * 40, s = 0.8 + RS() * 0.4, yy = y + RS() * 60;
+    svg += `<path d="M${x.toFixed(0)} ${(yy - 9 * s).toFixed(0)}l${2.4 * s} ${6.6 * s} ${6.6 * s} ${2.4 * s}-${6.6 * s} ${2.4 * s}-${2.4 * s} ${6.6 * s}-${2.4 * s}-${6.6 * s}-${6.6 * s}-${2.4 * s} ${6.6 * s}-${2.4 * s}z" fill="#fff" opacity=".7"/>`;
+  }
+  svg += `<g transform="translate(322 318) rotate(-24)"><rect x="-70" y="-4" width="70" height="8" rx="4" fill="url(#cmt)"/><circle r="7" fill="#eafcff"/></g>`;
+  if (H > 1000) svg += `<g fill="#7c8799" stroke="#444e5e" stroke-width="1.5"><ellipse cx="346" cy="884" rx="13" ry="9" transform="rotate(-20 346 884)"/><ellipse cx="370" cy="898" rx="7" ry="5"/><ellipse cx="328" cy="904" rx="5" ry="4"/><ellipse cx="358" cy="868" rx="4" ry="3"/></g>`;
+  if (H > 1200) svg += `<g transform="translate(14 1034) scale(.55)">${ufoSVG().replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`;
+  for (let j = 0; j < st.length - 1; j++) {
+    const open = j === 0 ? true : j + 1 === GI ? allPerfect() : isOpen(j, g), done = j < pos;
     svg += `<path d="${legD(j)}" fill="none" stroke="${open ? "#ffd04d" : "#8fa3b8"}" stroke-opacity="${done ? 0.22 : 0.1}" stroke-width="16" stroke-linecap="round"/>
       <path id="leg${j}" d="${legD(j)}" fill="none" stroke="${open ? "#ffd04d" : "#8fa3b8"}" stroke-opacity="${open ? 1 : 0.55}" stroke-width="${done ? 5 : 4.5}" stroke-linecap="round"${done ? "" : ' stroke-dasharray="1.5 12"'}/>`;
   }
   svg += `</svg>`;
-  let html = `<button class="node base" style="left:50%;top:${pct(st[0][1])}" data-base="1" aria-label="Rymdbasen">${baseSVG()}</button>
-    <div class="nlabel r" style="left:63%;top:${pct(st[0][1])}"><span class="skill">Rymdbasen</span><span class="prog">Här börjar resan</span></div>`;
-  PLANETS.forEach((p, i) => {
-    const [x, y] = st[i + 1], open = isOpen(i), n = starsOf(p), r = roundOf(p);
+  let html = `<button class="node base" style="left:50%;top:${pct(st[0][1])}" data-base="1" aria-label="${g.start}">${baseSVG()}</button>
+    <div class="nlabel r" style="left:63%;top:${pct(st[0][1])}"><span class="skill">${g.start}</span><span class="prog">Här börjar resan</span></div>`;
+  P.forEach((p, i) => {
+    const [x, y] = st[i + 1], open = isOpen(i, g), n = starsOf(p), r = roundOf(p);
+    const gift = g.gift && i === N - 1 ? `<span class="prog">${S.save.gifts[g.id] ? "Belöningen finns i affären" : "Klara den, så väntar en belöning i affären!"}</span>` : "";
     html += `<button class="node${open ? "" : " locked"}${target === i + 1 ? " here" : ""}" style="left:${x / 4}%;top:${pct(y)}" data-p="${i}" aria-label="${p.name}${open ? "" : ", låst"}">${planetSVG(p)}${open ? "" : LOCK}</button>
       <div class="nlabel ${x < 200 ? "r" : "l"}${open ? "" : " dim"}" style="top:${pct(y)}" data-p="${i}"><span class="name">${i + 1}. ${p.name}</span><span class="skill">${p.skill}</span>
-      ${open ? `<span class="st" aria-label="${n} av 3 stjärnor">${starSVG(n > 0)}${starSVG(n > 1)}${starSVG(n > 2)}</span>${r ? `<span class="prog">Pågår: ${r.fed} av 10</span>` : ""}` : `<span class="prog">Låst. Klara planet ${i} först.</span>`}</div>`;
+      ${open ? `<span class="st" aria-label="${n} av 3 stjärnor">${starSVG(n > 0)}${starSVG(n > 1)}${starSVG(n > 2)}</span>${r ? `<span class="prog">Pågår: ${r.fed} av 10</span>` : ""}${gift}` : `<span class="prog">Låst. Klara planet ${i} först.</span>`}</div>`;
   });
-  const stars = PLANETS.reduce((a, p) => a + starsOf(p), 0), gOpen = allPerfect();
-  html += `<button class="node goal${gOpen ? "" : " locked"}${target === 8 ? " here" : ""}" style="left:${st[8][0] / 4}%;top:${pct(st[8][1])}" data-goal="1" aria-label="Guldplaneten">${goalNodeSVG()}${gOpen ? "" : LOCK}</button>
-    <div class="nlabel c" style="top:${pct(st[8][1] + 86)}" data-goal="1"><span class="name">Guldplaneten</span><span class="skill">Slutmålet: här väntar den gyllene nuggeten</span>
-    <span class="prog">${S.save.kingSeen ? "Super-Vilmer är kungen över alla nuggetsrikena!" : gOpen ? "Porten är öppen!" : `Porten öppnas med tre stjärnor på alla planeter. Du har ${stars} av 21.`}</span></div>
-    <div class="marker" id="marker">${heroFlySVG("punch")}</div>`;
+  if (g.goal) {
+    const stars = P.reduce((a, p) => a + starsOf(p), 0), gOpen = allPerfect();
+    html += `<button class="node goal${gOpen ? "" : " locked"}${target === GI ? " here" : ""}" style="left:${st[GI][0] / 4}%;top:${pct(st[GI][1])}" data-goal="1" aria-label="Guldplaneten">${goalNodeSVG()}${gOpen ? "" : LOCK}</button>
+      <div class="nlabel c" style="top:${pct(st[GI][1] + 86)}" data-goal="1"><span class="name">Guldplaneten</span><span class="skill">Slutmålet: här väntar den gyllene nuggeten</span>
+      <span class="prog">${S.save.kingSeen ? "Super-Vilmer är kungen över alla nuggetsrikena!" : gOpen ? "Porten är öppen!" : `Porten öppnas med tre stjärnor på alla planeter. Du har ${stars} av ${N * 3}.`}</span></div>`;
+  }
+  html += `<div class="marker" id="marker">${heroFlySVG("punch")}</div>`;
   const rt = $("#route");
+  rt.style.paddingBottom = ((H / 400) * 100).toFixed(1) + "%";
   rt.innerHTML = svg + html;
   const mk = $("#marker"), put = (x, y) => { mk.style.left = x / 4 + "%"; mk.style.top = pct(y); };
-  const rest = i => put(st[i][0], st[i][1] - (i === 8 ? 96 : i === 0 ? 50 : 66));
+  const rest = i => put(st[i][0], st[i][1] - (i === GI ? 96 : i === 0 ? 50 : 66));
   const scrollTo = (i, smooth) => {
     const sc = $("#mapScroll"), y = rt.offsetTop - sc.offsetTop + (st[i][1] / H) * rt.offsetHeight - sc.clientHeight * 0.45;
     try { sc.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced ? "smooth" : "auto" }); } catch (e) { sc.scrollTop = Math.max(0, y); }
   };
   const after = () => {
-    if (opts.go != null && isOpen(opts.go)) setTimeout(() => { if (token === mapAnim && $("#map").classList.contains("on") && !$("#over").classList.contains("on")) openPlanet(opts.go); }, 380);
+    if (opts.go != null && opts.go < N && isOpen(opts.go, g)) setTimeout(() => { if (token === mapAnim && $("#map").classList.contains("on") && !$("#over").classList.contains("on")) openPlanet(opts.go); }, 380);
   };
   rest(pos); if (!opts.stay) scrollTo(pos, false);
   if (pos >= target) return after();
@@ -3379,7 +4186,7 @@ function renderMap(opts = {}) {
     if (token !== mapAnim) return;
     const legs = []; for (let j = pos; j < target; j++) legs.push($("#leg" + j));
     const len = legs.map(p => p.getTotalLength()), sum = len.reduce((a, b) => a + b, 0), dur = Math.min(3200, 1100 + sum * 2.4) * (reduced ? 0.15 : 1);
-    const lift0 = pos === 0 ? 50 : 66, lift1 = target === 8 ? 96 : 66;
+    const lift0 = pos === 0 ? 50 : 66, lift1 = target === GI ? 96 : 66;
     sfx.whoosh(); scrollTo(target, true);
     let t0 = 0;
     const step = now => {
@@ -3400,11 +4207,11 @@ function renderMap(opts = {}) {
     requestAnimationFrame(step);
   }, 520);
 }
-function openPlanet(i) { if (PLANETS[i].id === "kompis") openPicker(); else startPlay("planet", PLANETS[i]); }
+function openPlanet(i) { const p = curGal().planets[i]; if (p.id === "kompis" || p.id === "dtab") openPicker(p.id); else startPlay("planet", p); }
 function openGoal() {
   if (allPerfect()) return runFinale(S.save.kingSeen ? "replay" : false);
   const left = PLANETS.filter(p => !S.save.perfect[p.id]);
-  openOver(`<h3>Guldplaneten</h3><p>Här väntar den gyllene nuggeten. Porten öppnas när alla sju planeter har tre stjärnor, alltså alla rätt.</p>
+  openOver(`<h3>Guldplaneten</h3><p>Här väntar den gyllene nuggeten. Porten öppnas när alla sju planeter i Nuggetgalaxen har tre stjärnor, alltså alla rätt.</p>
     <p>Kvar att klara med alla rätt: ${left.map(p => p.name).join(", ")}.</p>
     <div class="btns"><button class="ghost-btn" data-act="close">Okej</button></div>`);
 }
@@ -3414,7 +4221,13 @@ function openGoal() {
 function openOver(html) { const o = $("#over"); o.innerHTML = `<div class="card">${html}</div>`; o.classList.add("on"); const b = o.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
 function closeOver() { $("#over").classList.remove("on"); $("#over").innerHTML = ""; }
 
-function openPicker() {
+function openPicker(id) {
+  if (id === "dtab") {
+    return openOver(`<h3>Vilken tabell ska vi dela med?</h3><p>Ta en tabell i taget. När den sitter, välj nästa.</p>
+      <div class="pick">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-dn="${n}" class="${S.save.dn === n ? "cur" : ""}">${n}</button>`).join("")}
+      <button class="all ${S.save.dn === "alla" ? "cur" : ""}" data-dn="alla">Alla tabeller blandat</button></div>
+      <div class="btns"><button class="ghost-btn" data-act="map">Tillbaka</button></div>`);
+  }
   const nums = [5, 6, 7, 8, 9, 10];
   openOver(`<h3>Vilket tal ska vi träna?</h3><p>Ta ett tal i taget. När det sitter, välj nästa.</p>
     <div class="pick">${nums.map(n => `<button data-n="${n}" class="${S.n === n ? "cur" : ""}">${n}</button>`).join("")}
@@ -3428,11 +4241,12 @@ function roundOf(p) {
   const r = S.save.rounds && S.save.rounds[p.id];
   if (!r || !(r.fed > 0) || r.fed >= 10) return null;
   if (p.id === "kompis" && r.n !== S.n) return null;
+  if (p.id === "dtab" && r.n !== S.save.dn) return null;
   return r;
 }
 function saveRound() {
-  if (S.mode !== "planet" || !S.planet) return;
-  S.save.rounds[S.planet.id] = { fed: S.fed, mistakes: S.mistakes, n: S.n };
+  if (S.mode !== "planet" || !S.planet || S.planet.id === "not") return;
+  S.save.rounds[S.planet.id] = { fed: S.fed, mistakes: S.mistakes, n: S.planet.id === "dtab" ? S.save.dn : S.n };
   persist();
 }
 function setHero(pose) {
@@ -3453,13 +4267,15 @@ function makePlan() {
 }
 function startPlay(mode, p) {
   clearTimers(); closeOver();
+  if (mode === "planet") S.gal = p.id === "not" ? null : p.gal;
   S.run++; S.mode = mode; S.planet = p; S.fed = 0; S.mistakes = 0; S.streak = 0; S.recent = []; S.walking = false; S.prob = null; S.target = null;
-  S.review = []; S.cur = { failed: false, rev: false, prob: null };
+  S.review = []; S.cur = { failed: false, rev: false, prob: null }; S.cracked = 0;
+  if (p.id === "not") { S.nuts = makeNuts(); S.nutAll = S.nuts.slice(); }
   const play = $("#play");
   play.classList.toggle("blixtmode", mode === "blixt");
   play.classList.remove("ynmode");
   $("#pName").textContent = p.name;
-  $("#pSkill").textContent = p.id === "kompis" ? (S.n === "alla" ? "Talkamrater 5–10" : `Talkamrater till ${S.n}`) : p.skill;
+  $("#pSkill").textContent = p.id === "kompis" ? (S.n === "alla" ? "Talkamrater 5–10" : `Talkamrater till ${S.n}`) : p.id === "dtab" ? (S.save.dn === "alla" ? "Delat med 2–10" : `Delat med ${S.save.dn}`) : p.skill;
   setHero();
   $("#msg").textContent = ""; $("#msg").className = "";
   $("#sign").innerHTML = ""; $("#sign").classList.add("hide"); hideClock(); hideHint();
@@ -3535,10 +4351,10 @@ function arrive() {
 function nextProblem(fixed) {
   let p = fixed, guard = 0;
   if (!p) {
-    do { p = S.planet.gen(); guard++; } while (S.recent.includes(p.key) && guard < 25);
+    do { p = S.planet.gen(); guard++; } while (S.planet.id !== "not" && S.recent.includes(p.key) && guard < 25);
     S.recent.push(p.key); if (S.recent.length > 8) S.recent.shift();
   }
-  S.prob = p; S.input = ""; S.tries = 0;
+  S.prob = p; resetInput(); S.tries = 0;
   $("#play").classList.toggle("ynmode", p.kind === "yn");
   hideHint();
   renderSign();
@@ -3564,32 +4380,59 @@ function toGoal() {
 }
 
 
-function renderSign(reveal = false) {
-  const p = S.prob;
-  const eq = p.tokens.map(t => {
-    if (t === BOX) {
-      const v = reveal ? p.answer : S.input;
-      return `<span class="box${v !== "" ? " filled" : ""}${reveal ? " reveal" : ""}">${v}</span>`;
-    }
-    if (t === "+" || t === MINUS || t === "=") return `<span class="op">${t}</span>`;
-    return `<span class="num">${t}</span>`;
-  }).join("");
-  $("#sign").innerHTML = (p.kind === "yn" ? `<div class="q">Stämmer det?</div>` : "") + `<div class="eq">${eq}</div>`;
-  $("#sign").setAttribute("aria-label", p.tokens.map(t => (t === BOX ? "ruta" : t)).join(" "));
+/* ---------- the question on the sign ---------- */
+function eqHTML(p, reveal) {
+  let n = 0;
+  const rows = [[]], multi = p.kind === "multi";
+  const box = () => {
+    const i = multi ? n++ : 0, v = reveal ? (multi ? p.answers[i] : p.answer) : multi ? S.ins[i] : S.input;
+    return `<span class="box${v !== "" ? " filled" : ""}${reveal ? " reveal" : ""}${multi && !reveal && S.box === i ? " act" : ""}"${multi && !reveal ? ` data-b="${i}"` : ""}>${v}</span>`;
+  };
+  for (const t of p.tokens) {
+    if (t === "\n") { rows.push([]); continue; }
+    let h;
+    if (t === BOX) h = box();
+    else if (t && typeof t === "object") h = t.f ? `<span class="frac"><span>${t.f[0] === BOX ? box() : t.f[0]}</span><span>${t.f[1] === BOX ? box() : t.f[1]}</span></span>` : `<span class="word">${t.w}</span>`;
+    else if (t === "+" || t === MINUS || t === "=" || t === DOT) h = `<span class="op">${t}</span>`;
+    else h = `<span class="num">${t}</span>`;
+    rows[rows.length - 1].push(h);
+  }
+  return rows.map((r, i) => `<div class="eq${i ? " sub" : ""}">${r.join("")}</div>`).join("");
 }
+function signHTML(p, reveal) {
+  if (p.kind === "col") return `<div class="q">${p.tokens.slice(0, -2).join(" ")}</div>` + colHTML(p, reveal ? colSolve(p) : S.col, { live: !reveal, reveal });
+  return (p.kind === "yn" ? `<div class="q">Stämmer det?</div>` : p.q ? `<div class="q">${p.q}</div>` : "") + (p.pic ? `<div class="pic">${p.pic}</div>` : "") + eqHTML(p, reveal);
+}
+function renderSign(reveal = false) {
+  const p = S.prob, sg = $("#sign");
+  sg.innerHTML = signHTML(p, reveal);
+  // a long line is made smaller until it fits the screen
+  const eq = sg.querySelector(".eq"), room = $("#scene").clientWidth - 24;
+  if (eq && room > 100 && sg.offsetWidth > room) eq.style.fontSize = Math.floor(parseFloat(getComputedStyle(eq).fontSize) * room / sg.offsetWidth) + "px";
+  sg.classList.toggle("tall", p.kind === "col");
+  $("#play").classList.toggle("tallq", p.kind === "col");
+  sg.setAttribute("aria-label", p.key.replace(/□/g, "ruta"));
+}
+function shakeSign() { const sg = $("#sign"); sg.classList.remove("shake"); void sg.offsetWidth; sg.classList.add("shake"); }
 
-function solutionText(p) { return p.tokens.map(t => (t === BOX ? p.answer : t)).join(" "); }
+function solutionText(p) {
+  let n = 0;
+  const ans = () => (p.kind === "multi" ? p.answers[n++] : p.answer);
+  return p.tokens.map(t => (t === BOX ? ans() : t === "\n" ? "och" : t && t.f ? t.f.map(x => (x === BOX ? ans() : x)).join("/") : tokStr(t))).join(" ");
+}
+const answerText = p => (p.kind === "yn" ? (p.answer === "ja" ? "Ja" : "Nej") : p.kind === "multi" ? solutionText(p) : p.answer);
 
 function showHint(reveal) {
-  const p = S.prob;
+  const p = S.prob, h = p.hint ? p.hint(reveal) : { pic: p.svg, text: p.text };
   let ans = "";
-  if (reveal) {
+  if (reveal && !p.hint) {
     ans = p.kind === "yn"
       ? `<div class="ans">Rätt svar: ${p.answer === "ja" ? "Ja, det stämmer" : "Nej, det stämmer inte"}. Tryck på ${p.answer === "ja" ? "Ja" : "Nej"}!</div>`
+      : p.kind === "multi" ? `<div class="ans">Så här blir det: ${solutionText(p)}. Skriv in talen och tryck OK!</div>`
       : `<div class="ans">Svaret är ${p.answer}: ${solutionText(p)}. Skriv ${p.answer} och tryck OK!</div>`;
   }
   $("#hint").innerHTML = `<button class="x" aria-label="Stäng ledtråden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="hv">${p.svg}</div><div class="ht"><span class="tag">${p.tag}</span>${p.text}${ans}</div>`;
+    <div class="hv">${h.pic}</div><div class="ht"><span class="tag">${p.tag}</span>${h.text}${ans}</div>`;
   $("#hint").classList.add("show");
 }
 function hideHint() { $("#hint").classList.remove("show"); }
@@ -3600,13 +4443,62 @@ function bubble(text) {
   later(() => b.classList.remove("show"), 1100);
 }
 
+/* ---------- what is typed in: one box, several boxes, or the cells of a written sum ---------- */
+function resetInput() {
+  const p = S.prob;
+  S.input = ""; S.box = 0;
+  S.ins = p && p.kind === "multi" ? p.answers.map(() => "") : null;
+  S.col = p && p.kind === "col" ? colState(p) : null;
+}
+// after a miss: what was right may stay, the rest is emptied
+function clearInput() {
+  const p = S.prob;
+  S.input = "";
+  if (p.kind === "multi") { S.ins = S.ins.map((v, i) => (v !== "" && parseInt(v, 10) === p.answers[i] ? v : "")); S.box = Math.max(0, S.ins.findIndex(v => v === "")); }
+  if (p.kind === "col") { const c = S.col; c.a = c.a.map(() => ""); c.pos = p.n - 1; c.on = "a"; }
+}
+// the number in the answer cells: null if they are empty, NaN if there is a gap in it
+function colValue() {
+  const a = S.col.a, i = a.findIndex(v => v !== "");
+  return i < 0 ? null : a.slice(i).some(v => v === "") ? NaN : parseInt(a.slice(i).join(""), 10);
+}
+function typedRight() {
+  const p = S.prob;
+  if (p.kind === "multi") return S.ins.every((v, i) => v !== "" && parseInt(v, 10) === p.answers[i]);
+  if (p.kind === "col") return colValue() === p.answer;
+  return S.input !== "" && parseInt(S.input, 10) === p.answer;
+}
+function colPress(k) {
+  const c = S.col, p = S.prob;
+  if (c.on === "k") {   // a carry is jotted down, and then he is back in the answer
+    if (p.op === DOT) c.mem = k === "del" ? "" : k; else c.k[c.kpos] = k === "del" ? "" : k;
+    c.on = "a";
+  } else if (k === "del") {
+    if (c.a[c.pos] !== "") c.a[c.pos] = ""; else if (c.pos < p.n - 1) { c.pos++; c.a[c.pos] = ""; }
+  } else { c.a[c.pos] = k; if (c.pos > 0) c.pos--; }
+}
 function press(k) {
   if (S.busy || !S.prob) return;
-  if (S.prob.kind === "yn") return;
+  const p = S.prob;
+  if (p.kind === "yn") return;
   sfx.tap();
-  if (k === "del") S.input = S.input.slice(0, -1);
-  else if (k === "ok") return submit();
-  else if (S.input.length < 2) S.input = (S.input === "0" ? "" : S.input) + k;
+  if (k === "ok") return submit();
+  if (p.kind === "col") colPress(k);
+  else if (p.kind === "multi") {
+    const i = S.box, max = Math.max(2, String(p.answers[i]).length + 1);
+    if (k === "del") { if (S.ins[i] === "" && i > 0) S.box = i - 1; else S.ins[i] = S.ins[i].slice(0, -1); }
+    else if (S.ins[i].length < max) S.ins[i] = (S.ins[i] === "0" ? "" : S.ins[i]) + k;
+  } else if (k === "del") S.input = S.input.slice(0, -1);
+  else if (S.input.length < (p.max || 2)) S.input = (S.input === "0" ? "" : S.input) + k;
+  renderSign();
+}
+// move between the boxes with the arrow keys
+function stepBox(d) {
+  const p = S.prob;
+  if (S.busy || !p) return;
+  if (p.kind === "multi") S.box = (S.box + d + p.answers.length) % p.answers.length;
+  else if (p.kind === "col") { S.col.on = "a"; S.col.pos = Math.max(0, Math.min(p.n - 1, S.col.pos + d)); }
+  else return;
   renderSign();
 }
 
@@ -3615,11 +4507,90 @@ function submit(yn) {
   const p = S.prob;
   let right;
   if (p.kind === "yn") { if (!yn) return; right = yn === p.answer; }
-  else {
-    if (S.input === "") { const sg = $("#sign"); sg.classList.remove("shake"); void sg.offsetWidth; sg.classList.add("shake"); return; }
+  else if (p.kind === "multi") {
+    const e = S.ins.findIndex(v => v === "");
+    if (e >= 0) {   // OK on a filled box takes him to the next empty one
+      if (S.ins[S.box] === "") return shakeSign();
+      S.box = e; return renderSign();
+    }
+    right = typedRight();
+  } else if (p.kind === "col") {
+    const v = colValue();
+    if (v === null) return shakeSign();
+    if (Number.isNaN(v)) { const c = S.col; c.on = "a"; c.pos = c.a.lastIndexOf(""); renderSign(); return shakeSign(); }
+    right = v === p.answer;
+  } else {
+    if (S.input === "") return shakeSign();
     right = parseInt(S.input, 10) === p.answer;
   }
   right ? onRight() : onWrong();
+}
+$("#sign").addEventListener("click", e => {
+  if (S.busy || !S.prob) return;
+  const el = e.target.closest("[data-b],[data-a],[data-k],[data-x],[data-t]");
+  if (!el) return;
+  const d = el.dataset, c = S.col;
+  sfx.tap();
+  if (d.b != null) S.box = +d.b;
+  else if (d.a != null) { c.on = "a"; c.pos = +d.a; }
+  else if (d.k != null) { if (c.on === "k" && c.kpos === +d.k) c.on = "a"; else { c.on = "k"; c.kpos = +d.k; } }
+  else if (d.x != null) { c.xd[+d.x] = !c.xd[+d.x]; colNorm(c); }
+  else { c.xt[+d.t] = !c.xt[+d.t]; colNorm(c); }
+  renderSign();
+});
+
+/* ================= counting mistakes, and the planet made of them ================= */
+// Only problems that have gone wrong are kept. w = times wrong, r = right in a row since the last miss, s = times met since the first miss.
+const NUT_MIN = 5;
+function record(p, ok) {
+  if (!p || !p.src) return;
+  const st = S.save.stats, k = p.sk || p.key;
+  let e = st[k];
+  if (!e) { if (ok) return; e = st[k] = { w: 0, r: 0, s: 0, src: p.src }; }
+  e.s++;
+  if (ok) { e.r++; if (e.r >= 3) { delete st[k]; S.cracked = (S.cracked || 0) + 1; } }
+  else { e.w++; e.r = 0; e.t = Date.now(); }
+  persist();
+}
+// the hardest first: most misses, then fewest right answers since, then the latest miss
+const nutList = () => Object.entries(S.save.stats || {}).filter(([, e]) => e && e.w > 0 && Array.isArray(e.src))
+  .sort((a, b) => b[1].w - a[1].w || a[1].r - b[1].r || (b[1].t || 0) - (a[1].t || 0));
+function nutProb(k, e) { const p = rebuild(e.src); if (p) p.sk = k; return p; }
+// ten stops from the ten hardest. With fewer than ten, the hardest come twice.
+function makeNuts() {
+  const top = [];
+  for (const [k, e] of nutList()) {
+    if (top.length >= 10) break;
+    if (nutProb(k, e)) top.push([k, e]); else delete S.save.stats[k];
+  }
+  const list = shuffle(top.slice()).map(([k, e]) => nutProb(k, e));
+  for (let i = 0; list.length < 10 && top.length; i++) {
+    let j = i % top.length;
+    if ((list[list.length - 1].sk === top[j][0]) && top.length > 1) j = (j + 1) % top.length;
+    list.push(nutProb(top[j][0], top[j][1]));
+  }
+  return list;
+}
+function nextNut() {
+  if (S.nuts && S.nuts.length) return S.nuts.shift();
+  const l = nutList();
+  return (l.length && nutProb(l[0][0], l[0][1])) || genMix();
+}
+const tallest = list => (list || []).find(p => p.kind === "col") || (list || []).find(p => p.pic) || (list || []).find(p => p.tokens.includes("\n")) || null;
+NUT.probe = () => tallest(S.nutAll);
+function openNut() {
+  const n = nutList().length;
+  if (n >= NUT_MIN) return startPlay("planet", NUT);
+  openOver(`<h3>Nötplaneten</h3><p>Hit kommer de tal som oftast blir fel, så att de kan nötas in. Ett tal lämnar planeten när det har blivit rätt tre gånger i rad.</p>
+    <p>Planeten öppnas när minst ${NUT_MIN} tal har blivit fel. Just nu: ${n}.</p>
+    <div class="btns"><button class="ghost-btn" data-act="close">Okej</button></div>`);
+}
+const keyText = k => k.replace(/□/g, "?").replace(/ \| /g, " och ");
+function renderHard() {
+  const l = nutList(), box = $("#hardBox");
+  if (!box) return;
+  box.innerHTML = l.length ? `<p><b>Svåraste talen just nu</b> (${l.length} på listan):</p><ol>${l.slice(0, 12).map(([k, e]) => `<li>${keyText(k)} – fel ${e.w} ${e.w === 1 ? "gång" : "gånger"}${e.r ? `, sedan rätt ${e.r} i rad` : ""}</li>`).join("")}</ol>`
+    : `<p><b>Svåraste talen just nu:</b> inga tal har blivit fel ännu.</p>`;
 }
 
 const PRAISE = ["Rätt!", "Snyggt!", "Fullträff!", "Super!", "Toppen!", "Klockrent!", "Pang på!", "Grymt!", "Mitt i prick!"];
@@ -3629,6 +4600,7 @@ function scoreHit() {
   if (blitz && S.blixt.over) return;
   boost = blitz ? 0.25 : 0.35;
   S.save.nuggets++;
+  if (!S.cur.failed) record(S.prob, true);
   if (blitz) { S.blixt.score++; $("#tscore").innerHTML = `${nugIcon()}${S.blixt.score}`; }
   else {
     // an ordinary stop brings every waiting repeat one step closer; a stop that went wrong joins the queue
@@ -3770,16 +4742,15 @@ function onWrong() {
   if (w) { w.classList.remove("no"); void w.offsetWidth; w.classList.add("no"); later(() => w.classList.remove("no"), 520); }
   bubble(pick(NOPE[t.kind] || NOPE[t.type] || NOPE.alien));
   const sg = $("#sign"); sg.classList.remove("shake"); void sg.offsetWidth; sg.classList.add("shake");
-  S.input = "";
   if (S.mode === "blixt") {
-    S.streak = 0; S.busy = true;
-    say(`Det var ${S.prob.kind === "yn" ? (S.prob.answer === "ja" ? "Ja" : "Nej") : S.prob.answer}`, true);
+    S.streak = 0; S.busy = true; record(S.prob, false);
+    say(`Det var ${answerText(S.prob)}`, true);
     renderSign(true);
     later(() => { if (!S.blixt.over) nextProblem(); }, 1100);
     return;
   }
   fail(); S.busy = true; stopClock();
-  renderSign();
+  clearInput(); renderSign();
   later(repeatQuestion, 650);
 }
 
@@ -5057,22 +6028,26 @@ function nuggetRain() {
 /* ---------- endings ---------- */
 function finishPlanet() {
   S.busy = true;
-  const p = S.planet, perfect = S.mistakes === 0;
+  const p = S.planet, nut = p.id === "not", g = galOf(p), list = g ? g.planets : [], perfect = S.mistakes === 0;
   const stars = perfect ? 3 : S.mistakes <= 2 ? 2 : 1;
   const earn = perfect ? 10 : S.mistakes === 1 ? 6 : S.mistakes <= 3 ? 4 : 2;
-  S.save.stars[p.id] = Math.max(S.save.stars[p.id] || 0, stars);
+  if (!nut) { S.save.stars[p.id] = Math.max(S.save.stars[p.id] || 0, stars); if (perfect) S.save.perfect[p.id] = true; }
   S.save.money += earn;
-  if (perfect) S.save.perfect[p.id] = true;
   delete S.save.rounds[p.id];
+  // the last planet of a galaxy hands out the galaxy's reward
+  const gift = g && g.gift && list.indexOf(p) === list.length - 1 && !S.save.gifts[g.id] ? itemById(g.gift) : null;
+  if (gift) S.save.gifts[g.id] = true;
   persist();
-  const nPerfect = PLANETS.filter(q => S.save.perfect[q.id]).length;
+  const nPerfect = list.filter(q => S.save.perfect[q.id]).length;
   const run = S.run;
   const card = (extra = "") => {
     if (run !== S.run) return;
     sfx.win();
-    const next = PLANETS[PLANETS.indexOf(p) + 1];
-    const left = PLANETS.filter(q => !S.save.perfect[q.id]);
-    const gate = next ? `<p>Nästa delmål på vägen: ${next.name}.</p>`
+    const next = list[list.indexOf(p) + 1];
+    const left = PLANETS.filter(q => !S.save.perfect[q.id]), nuts = nutList().length;
+    const gate = nut ? `<p>${S.cracked ? `${S.cracked} ${S.cracked === 1 ? "nöt är knäckt" : "nötter är knäckta"}: de talen sitter nu! ` : ""}${nuts ? `Kvar på Nötplaneten: ${nuts} tal.` : "Nötplaneten är tom just nu."}</p>`
+      : next ? `<p>Nästa delmål på vägen: ${next.name}.</p>`
+      : !g.goal ? `<p>Du har klarat hela ${g.name}!</p>`
       : left.length ? `<p>Guldplaneten öppnas när alla planeter har tre stjärnor. Kvar: ${left.map(q => q.name).join(", ")}.</p>`
       : `<p>Vägen till Guldplaneten är öppen!</p>`;
     const errTxt = perfect ? "Alla rätt!" : S.mistakes === 1 ? "Bara ett fel." : `${S.mistakes} uppgifter blev fel första gången.`;
@@ -5080,12 +6055,13 @@ function finishPlanet() {
       <h3>${pick([`Delmål klarat: ${p.name}!`, `Du klarade ${p.name}!`, `${p.name} är avklarad!`, `Framme! ${p.name} är klar!`])}</h3>
       <div class="stars">${starSVG(stars > 0, 62)}${starSVG(stars > 1, 62)}${starSVG(stars > 2, 62)}</div>
       <p>Tio stopp på vägen avklarade. ${errTxt}</p>
-      <div class="earn">${coinSVG(30)} +${earn} nuggetpengar <span>Du har ${S.save.money}</span></div>${extra}${gate}
+      <div class="earn">${coinSVG(30)} +${earn} nuggetpengar <span>Du har ${S.save.money}</span></div>${extra}${gift ? `<p class="gift">En belöning väntar i affären: ${gift.name}!</p>` : ""}${gate}
       <div class="btns">${next ? `<button class="big-btn" data-act="next">Nästa planet</button>` : ""}
-        <button class="ghost-btn" data-act="shop">Affären</button><button class="ghost-btn" data-act="again">Spela igen</button><button class="ghost-btn" data-act="map">Rymdkartan</button></div>`);
+        <button class="ghost-btn" data-act="shop">Affären</button>${nut && nuts < NUT_MIN ? "" : `<button class="ghost-btn" data-act="again">Spela igen</button>`}<button class="ghost-btn" data-act="map">Rymdkartan</button></div>`);
   };
-  if (perfect && nPerfect === PLANETS.length && !S.save.kingSeen) runFinale(false).then(() => card(`<p class="gift">Gulddräkten väntar på dig i affären!</p>`));
-  else if (perfect) runShow(nPerfect).then(() => card());
+  if (nut) { celebrate(); card(); }
+  else if (g.goal && perfect && nPerfect === list.length && !S.save.kingSeen) runFinale(false).then(() => card(`<p class="gift">Gulddräkten väntar på dig i affären!</p>`));
+  else if (perfect) runShow(nPerfect, list.length).then(() => card());
   else { celebrate(); card(); }
 }
 
@@ -5100,14 +6076,14 @@ function tickBlixt() {
 function endBlixt() {
   const b = S.blixt; b.over = true; S.busy = true;
   clearTimers(); hideHint();
-  const rec = b.score > S.save.best;
-  if (rec) S.save.best = b.score;
+  const rec = b.score > bestOf();
+  if (rec) setBest(b.score);
   persist();
   sfx.win(); if (b.score > 0) nuggetRain();
   openOver(`<span class="vil">${heroSVG()}</span>
     <h3>Tiden är slut!</h3>
     <p style="font-size:22px">Du fick <b style="color:var(--nugget)">${b.score}</b> träffar på 60 sekunder.</p>
-    <p>${rec && b.score > 0 ? "Nytt rekord!" : `Ditt rekord: ${S.save.best}.`}</p>
+    <p>${rec && b.score > 0 ? "Nytt rekord!" : `Ditt rekord: ${bestOf()}.`}</p>
     <div class="btns"><button class="big-btn" data-act="blixt">Kör igen</button><button class="ghost-btn" data-act="map">Rymdkartan</button></div>`);
 }
 
@@ -5150,9 +6126,9 @@ function renderShop() {
   $("#shopGrid").innerHTML = ITEMS.filter(it => it.cat === shopCat).map(itemCard).join("");
 }
 function itemCard(it) {
-  const own = !!S.save.owned[it.id], on = isOn(it), locked = it.special && !S.save.goldUnlocked;
+  const own = !!S.save.owned[it.id], on = isOn(it), locked = it.special && !(it.special === true ? S.save.goldUnlocked : S.save.gifts[it.special]);
   let btn;
-  if (locked) btn = `<span class="lock">Låses upp när alla sju planeter är klarade med alla rätt</span>`;
+  if (locked) btn = `<span class="lock">${it.lock || "Låses upp när alla sju planeter i Nuggetgalaxen är klarade med alla rätt"}</span>`;
   else if (it.special && !own) btn = `<button class="act" data-act="gift" data-id="${it.id}">Hämta gåvan!</button>`;
   else if (on && (it.cat === "hat" || it.cat === "weapon")) btn = `<button class="act used" data-act="off" data-id="${it.id}">${it.cat === "hat" ? "Ta av" : "Lägg undan"}</button>`;
   else if (on) btn = `<button class="act used" disabled>Används</button>`;
@@ -5176,7 +6152,7 @@ function shopAct(act, it) {
   else if (act === "off") { e[it.cat] = null; tryOn = null; persist(); sfx.tap(); }
   else if (act === "gift") {
     S.save.owned[it.id] = true; e.suit = it.key; tryOn = null; persist(); sfx.fanfare(); nuggetRain();
-    toast("Gulddräkten är din! Nu flyger Super-Vilmer och smashar planeterna.");
+    toast(it.key === "guld" ? "Gulddräkten är din! Nu flyger Super-Vilmer och smashar planeterna." : `${it.name}en är din!`);
   }
   renderShop();
 }
@@ -5273,16 +6249,16 @@ function showSkip(fn) { const b = $("#skip"); b.classList.add("on"); b.onclick =
 function hideSkip() { const b = $("#skip"); b.classList.remove("on"); b.onclick = null; }
 
 // a perfect planet: a fireworks show that grows with every planet cleared with all answers right
-function runShow(n) {
+function runShow(n, total = 7) {
   return new Promise(res => {
     const txt = $("#showText"), bg = $("#finaleBg");
-    txt.innerHTML = `<div class="st1">ALLA RÄTT!</div><div class="st2">${n === 1 ? "Första planeten klarad med alla rätt" : `${n} av 7 planeter klarade med alla rätt`}</div>`;
+    txt.innerHTML = `<div class="st1">ALLA RÄTT!</div><div class="st2">${n === 1 ? "Första planeten klarad med alla rätt" : `${n} av ${total} planeter klarade med alla rätt`}</div>`;
     txt.classList.add("on"); bg.classList.add("on", "light");
     sfx.fanfare();
     let done = false;
     const end = () => { if (done) return; done = true; FW.stop(); txt.classList.remove("on"); bg.classList.remove("on", "light"); hideSkip(); res(); };
     showSkip(end);
-    FW.show(5 + n * 5, 2600 + n * 550, { big: n >= 4 }).then(end);
+    FW.show(5 + Math.min(n, 7) * 5, 2600 + Math.min(n, 7) * 550, { big: n >= 4 }).then(end);
   });
 }
 
@@ -5424,7 +6400,7 @@ function runFinale(preview) {
 
 /* ================= events ================= */
 document.addEventListener("pointerdown", () => sfx.unlock(), { once: true });
-$("#go").addEventListener("click", () => { sfx.unlock(); sfx.tap(); show("map"); renderMap(); });
+$("#go").addEventListener("click", () => { sfx.unlock(); sfx.tap(); S.gal = null; show("map"); renderMap(); });
 $("#mute").addEventListener("click", () => { S.muted = !S.muted; persist(); renderMute(); sfx.unlock(); sfx.tap(); });
 $("#back").addEventListener("click", toMap);
 
@@ -5485,18 +6461,28 @@ $("#finalePreview").addEventListener("click", () => { sfx.unlock(); sfx.tap(); m
 $("#route").addEventListener("click", e => {
   const el = e.target.closest("[data-p],[data-goal],[data-base]"); if (!el) return;
   sfx.unlock(); sfx.tap();
-  if (el.dataset.base) return toast("Rymdbasen. Härifrån startade Super-Vilmer sin resa.");
+  const g = curGal();
+  if (el.dataset.base) return toast(g.goal ? "Rymdbasen. Härifrån startade Super-Vilmer sin resa." : `${g.start}. Här börjar vägen genom ${g.name}.`);
   if (el.dataset.goal) return openGoal();
   const i = +el.dataset.p;
-  if (!isOpen(i)) {
+  if (!isOpen(i, g)) {
     const nd = $("#route").querySelector(`.node[data-p="${i}"]`);
     if (nd) { nd.classList.remove("nope"); void nd.offsetWidth; nd.classList.add("nope"); }
     sfx.bad();
-    return toast(`${PLANETS[i].name} är låst. Klara ${PLANETS[i - 1].name} först!`);
+    return toast(`${g.planets[i].name} är låst. Klara ${g.planets[i - 1].name} först!`);
   }
   mapAnim++;
   openPlanet(i);
 });
+$("#gals").addEventListener("click", e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  sfx.unlock(); sfx.tap();
+  const g = GALAXIES[+b.dataset.g];
+  if (g.soon) return toast(`${g.name} byggs just nu och kommer snart.`);
+  S.gal = +b.dataset.g; renderMap();
+});
+$("#galBack").addEventListener("click", () => { sfx.tap(); S.gal = null; renderMap(); });
+$("#nutBtn").addEventListener("click", () => { sfx.unlock(); sfx.tap(); mapAnim++; openNut(); });
 $("#unlockBtn").addEventListener("click", () => {
   sfx.tap(); S.save.unlockAll = !S.save.unlockAll; persist(); renderMap({ stay: true });
   toast(S.save.unlockAll ? "Alla planeter är upplåsta." : "Planeterna låses nu upp en i taget igen.");
@@ -5505,10 +6491,11 @@ $("#over").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   sfx.tap();
   if (b.dataset.n) { S.n = b.dataset.n === "alla" ? "alla" : +b.dataset.n; persist(); return startPlay("planet", PLANETS[0]); }
+  if (b.dataset.dn) { S.save.dn = b.dataset.dn === "alla" ? "alla" : +b.dataset.dn; persist(); return startPlay("planet", ALLP.dtab); }
   const act = b.dataset.act;
   if (act === "map") toMap();
-  else if (act === "again") { if (S.planet.id === "kompis") openPicker(); else startPlay("planet", S.planet); }
-  else if (act === "next") toMap({ go: PLANETS.indexOf(S.planet) + 1 });
+  else if (act === "again") { if (S.planet.id === "kompis" || S.planet.id === "dtab") openPicker(S.planet.id); else startPlay("planet", S.planet); }
+  else if (act === "next") toMap({ go: galOf(S.planet).planets.indexOf(S.planet) + 1 });
   else if (act === "close") closeOver();
   else if (act === "blixt") startPlay("blixt", BLIXT);
   else if (act === "reset") { S.save = freshSave(); persist(); toMap(); }
@@ -5524,6 +6511,7 @@ document.addEventListener("keydown", e => {
   if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
   else if (e.key === "Backspace") { press("del"); e.preventDefault(); }
   else if (e.key === "Enter") { press("ok"); e.preventDefault(); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { stepBox(e.key === "ArrowLeft" ? -1 : 1); e.preventDefault(); }
 });
 
 /* ================= boot ================= */

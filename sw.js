@@ -1,6 +1,6 @@
 // Super-Vilmer web app: works offline after the first visit.
 // The game page is fetched fresh when online (so updates arrive) and taken from the saved copy when offline.
-const CACHE = "super-vilmer-v9";
+const CACHE = "super-vilmer-v10";
 const FILES = [
   "./",
   "./index.html",
