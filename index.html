@@ -349,7 +349,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline
 #hero.i-tap .vilmer .legR{animation:tap .22s ease-in-out infinite alternate}
 #hero.i-shoe .vilmer .legR{transform:rotate(-58deg);transition:transform .25s}
 #hero.i-shoe .vilmer .head{transform:rotate(14deg);transition:transform .25s}
-#hero.i-spin .flip{animation:pirouette .9s ease-in-out}
 #hero.i-back .flip{transform:scaleX(-1)}
 #hero.i-cape .vilmer .cape{animation:flutter .12s ease-in-out infinite alternate}
 #hero.i-nod .vilmer .head{animation:nod .5s ease-in-out 3}
@@ -804,6 +803,14 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
 @media (max-width:430px){#mapTitle{font-size:17px!important}}
 #hardBox ol{padding-left:24px;margin:6px 0}
 @media (min-width:760px){#gals{grid-template-columns:1fr 1fr}}
+
+/* ---------- turning round: the picture from behind, and a turn that jumps over the paper-thin middle ---------- */
+#hero .flip .vback{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.vilmer .face,.vilmer .chest,.vilmer .torso,.vilmer .hair{transform-box:view-box}
+.vilmer .face,.vilmer .hair{transform-origin:108px 62px}
+.vilmer .chest,.vilmer .torso{transform-origin:110px 130px}
+.vilmer.vback .cape{transform-origin:108px 100px}
+#hero .flip{transition:transform .2s linear(0,.29 49%,.71 51%,1)}
 </style>
 </head>
 <body>
@@ -1875,7 +1882,7 @@ function headSVG(E) {
     <path d="M83 41c5-10 14-15 24-15" stroke="#fff" stroke-opacity=".6" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
   if (E.suit.band) s += `<path d="M77 46q31-9 63 0v7q-32-9-63 0z" fill="#1d2433"/><path d="M78 49q-12 2-18 12M78 51q-10 8-12 18" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   // cheeks, eyebrows, eyes with a blue ring and two glints, nose
-  s += `<ellipse cx="86.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/><ellipse cx="129.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/>
+  s += `<g class="face"><ellipse cx="86.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/><ellipse cx="129.5" cy="75" rx="7.5" ry="5.2" fill="url(#blushG)"/>
     <path d="M88 48.6q7-4 14-1.6M114 47q7-2.4 14 1.6" stroke="#b9831f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
     <circle cx="96" cy="61" r="4.9" fill="#1b2438"/><circle cx="120" cy="61" r="4.9" fill="#1b2438"/>
     <circle cx="96" cy="61.3" r="3.5" fill="url(#irisG)"/><circle cx="120" cy="61.3" r="3.5" fill="url(#irisG)"/>
@@ -1888,7 +1895,7 @@ function headSVG(E) {
     <path d="M95 75q13.5 17 27 0z" fill="#7a2420" stroke="#5a1a17" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M103.2 80.8q5.3-2.4 10.6 0-5.3 3.4-10.6 0z" fill="#ff8a8a"/>
     <path d="M97.6 76.1h21.8l-1.5 2.3q-9.4 3-18.8 0z" fill="#fff"/>`;
-  return s + hatSVG(hat);
+  return s + "</g>" + hatSVG(hat);
 }
 function weaponSVG(E) {
   if (!E.weapon || E.suit.gold) return "";
@@ -1914,20 +1921,20 @@ function heroSVG(pose = "stand", over) {
   s += `<g class="leg legL">${tube("M100 166 88 210", legW, U.dark)}${shoe(E.shoes, "L")}</g>
     <g class="leg legR">${tube("M120 166l6 44", legW, G ? U.dark : mixHexHex(U.main, U.dark))}${shoe(E.shoes, "R")}</g>`;
   if (G) {
-    s += `<path d="M78 104q0-14 16-14h32q16 0 16 14v42q0 28-32 28t-32-28z" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
+    s += `<g class="torso"><path d="M78 104q0-14 16-14h32q16 0 16 14v42q0 28-32 28t-32-28z" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
       <circle cx="81" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/><circle cx="139" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
       <circle cx="81" cy="103" r="14" fill="url(#ballShade)"/><circle cx="139" cy="103" r="14" fill="url(#ballShade)"/>
       <path d="M110 130v18M100 138h20M101 149h18" stroke="#c98a12" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".75"/>
-      <rect x="80" y="152" width="60" height="10" fill="${U.belt}"/><rect x="104" y="150.5" width="12" height="13" rx="3" fill="#ffd27a" stroke="#c98a12" stroke-width="2"/>
-      <g transform="translate(94 98)"><use href="#nugGold" width="32" height="28"/><text x="16" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g>`;
+      <rect x="80" y="152" width="60" height="10" fill="${U.belt}"/><g class="chest"><rect x="104" y="150.5" width="12" height="13" rx="3" fill="#ffd27a" stroke="#c98a12" stroke-width="2"/>
+      <g transform="translate(94 98)"><use href="#nugGold" width="32" height="28"/><text x="16" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g></g></g>`;
   } else {
-    s += `<rect x="86" y="94" width="48" height="80" rx="21" fill="url(#sg-${K})" stroke="${rimS}" stroke-width="1.8"/>
+    s += `<g class="torso"><rect x="86" y="94" width="48" height="80" rx="21" fill="url(#sg-${K})" stroke="${rimS}" stroke-width="1.8"/>
       <g clip-path="url(#torsoClip)"><ellipse cx="108" cy="95" rx="22" ry="8" fill="#000" opacity=".2"/><ellipse cx="97" cy="118" rx="8" ry="22" fill="#fff" opacity=".2" transform="rotate(10 97 118)"/>
         <path d="M123 90h15v90h-15q8-45 0-90z" fill="#000" opacity=".17"/><path d="M86 164q24 12 48 0v14h-48z" fill="#000" opacity=".13"/></g>`;
     if (U.stripe) s += `<path d="M93 104v58M127 104v58" stroke="${U.stripe}" stroke-width="4" stroke-linecap="round"/>`;
     s += `<rect x="86" y="147.5" width="48" height="11" fill="${U.belt}" stroke="${mixHex(U.belt, -38)}" stroke-width="1.4"/><rect x="87" y="148.4" width="46" height="3.4" fill="#fff" opacity=".38"/><rect x="87" y="155" width="46" height="2.8" fill="#000" opacity=".14"/>
-      <rect x="103" y="145.5" width="14" height="15" rx="3.5" fill="#ffd27a" stroke="#c9761f" stroke-width="2"/><rect x="106.5" y="149" width="7" height="8" rx="1.5" fill="#fff3c4" stroke="#c9761f" stroke-width="1.2"/>
-      <g transform="translate(95 107)"><use href="#nug" width="30" height="26"/><text x="15" y="19" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g>`;
+      <g class="chest"><rect x="103" y="145.5" width="14" height="15" rx="3.5" fill="#ffd27a" stroke="#c9761f" stroke-width="2"/><rect x="106.5" y="149" width="7" height="8" rx="1.5" fill="#fff3c4" stroke="#c9761f" stroke-width="1.2"/>
+      <g transform="translate(95 107)"><use href="#nug" width="30" height="26"/><text x="15" y="19" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#7a3e0c">V</text></g></g></g>`;
   }
   s += `<circle class="butt" cx="90" cy="168" r="1" fill="none"/>`;
   s += `<g class="head">${headSVG(E)}</g>`;
@@ -1955,6 +1962,83 @@ function heroSVG(pose = "stand", over) {
           <g class="fb">${limb("M94 108q-30 2-30-30", U.dark)}<ellipse cx="75" cy="101" rx="11" ry="8.5" fill="${U.dark}" stroke="${mixHex(U.dark, -40)}" stroke-width="1.2"/>${fist(65, 74)}</g>`);
   }
   return s + "</svg>";
+}
+// Super-Vilmer seen from behind, for when he spins round: the cape hangs over his back and there is hair where the face was.
+// Everything that is not the same on both sides is drawn mirrored, the way a real figure looks when it has turned.
+function heroBackSVG(over) {
+  const E = eqNow(over), U = E.suit, G = !!U.gold, K = E.suitKey;
+  const hand = G ? "#f2c33a" : SKIN, armW = G ? 21 : 15, legW = G ? 22 : 19, hr = G ? 10.5 : 8.5;
+  const fist = (x, y) => fistSVG(x, y, hr, hand), rimS = mixHex(U.main, -42), rimC = mixHex(U.capeDark, -28);
+  const hat = E.hat || (G ? "krona" : null), tuft = !hat || hat === "hjalm", MIR = `transform="translate(216 0) scale(-1 1)"`;
+  let s = `<svg class="vilmer vback${G ? " gold" : ""}" viewBox="0 0 220 240" aria-hidden="true" xmlns="${SVGNS}"><g ${MIR}>`;
+  // the arm that points forward is now on the far side of the body
+  s += `<g class="arm">${tube("M128 106q24-8 34-26", armW, U.dark)}${fist(163, 76)}${weaponSVG(E)}</g>`;
+  s += `<g class="leg legL">${tube("M100 166 88 210", legW, U.dark)}${shoe(E.shoes, "L")}</g><g class="leg legR">${tube("M120 166l6 44", legW, G ? U.dark : mixHexHex(U.main, U.dark))}${shoe(E.shoes, "R")}</g><g class="torso">`;
+  s += G
+    ? `<path d="M78 104q0-14 16-14h32q16 0 16 14v42q0 28-32 28t-32-28z" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>
+       <circle cx="81" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/><circle cx="139" cy="103" r="14" fill="url(#goldGrad)" stroke="#c98a12" stroke-width="2.5"/>`
+    : `<rect x="86" y="94" width="48" height="80" rx="21" fill="url(#sg-${K})" stroke="${rimS}" stroke-width="1.8"/><rect x="86" y="147.5" width="48" height="11" fill="${U.belt}" stroke="${mixHex(U.belt, -38)}" stroke-width="1.4"/>`;
+  s += `</g></g>`;
+  // the cape: from the shoulders down over the back, with a scalloped hem that the wind lifts a little to one side
+  s += `<g class="cape"><path d="M83 100Q108 91 133 100C141 128 152 166 170 204Q160 200 152 209Q142 201 133 210Q123 202 113 210Q103 202 94 208Q86 201 78 204C81 168 81 130 83 100z" fill="url(#cg-${K})" stroke="${rimC}" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M97 99C95 136 93 172 94 208Q99 203 104 206C103 172 104 136 105 99z" fill="${U.capeDark}" opacity=".45"/><path d="M121 98C126 134 134 172 142 205Q138 204 133 210C127 174 119 136 114 98z" fill="${U.capeDark}" opacity=".5"/>
+    <path d="M86 105C84 136 83 170 82 199" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M84 100Q108 90 132 100" stroke="${mixHex(U.cape, 26)}" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g ${MIR}><g class="armB">${tube("M94 112q-20 22-12 42", armW, U.main)}${fist(83, 157)}</g></g>`;
+  // the back of the head: ears, a strip of neck, and hair all the way down to the nape
+  const NAPE = "M75.5 60C72 34 90 21 108 21C126 21 144 34 140.5 60C140.5 69 137.5 77 132.5 82Q127.5 76 121.5 81Q115 74 108 80Q101 74 94.5 81Q88.5 76 83.5 82C78.5 77 75.5 69 75.5 60z";
+  const BACK = "M86 38Q84 24 92 15Q93 23 100 26Q101 13 111 6Q110 17 118 21Q123 12 133 9Q129 19 132 27Q138 23 143 23Q138 31 136 40z";
+  const FRONT = "M93 36Q93 26 98 20Q99 26 105 28Q106 18 112 13Q112 22 119 25Q123 19 129 17Q127 24 129 31z";
+  s += `<g class="head"><circle cx="77" cy="62" r="7.6" fill="${SKIN_RIM}"/><circle cx="139" cy="62" r="7.6" fill="${SKIN_RIM}"/><circle cx="77" cy="62" r="6.4" fill="#eeb086"/><circle cx="139" cy="62" r="6.4" fill="#f2b98f"/>
+    <circle cx="108" cy="58" r="32.7" fill="${SKIN_RIM}"/><circle cx="108" cy="58" r="31.6" fill="${SKIN}"/><circle cx="108" cy="58" r="31.6" fill="url(#ballShade)"/>
+    <g fill="#c08a1c" stroke="#c08a1c" stroke-width="2.6" stroke-linejoin="round">${tuft ? `<path d="${BACK}" ${MIR}/>` : ""}<path d="${NAPE}"/></g>`;
+  if (tuft) s += `<g ${MIR}><path d="${BACK}" fill="#edb935"/><path d="${FRONT}" fill="#ffe27a"/></g>`;
+  s += `<path d="${NAPE}" fill="url(#hairG)"/>
+    <g class="hair"><path d="M108 31C99 39 95 51 95 66M108 31c9 8 13 20 13 35M108 34v36M84 52q-2 12 2 22M132 52q2 12-2 22" stroke="#d39a22" stroke-width="2.3" fill="none" stroke-linecap="round" opacity=".75"/>
+    <path d="M84 42c5-10 14-15 24-15" stroke="#fff" stroke-opacity=".55" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+    <path d="M70.5 58.5l5.5 1.5M145.5 58.5l-5.5 1.5" stroke="#1b2438" stroke-width="2.8" stroke-linecap="round"/>`;
+  if (U.band) s += `<g ${MIR}><path d="M77 46q31-9 63 0v7q-32-9-63 0z" fill="#1d2433"/><path d="M78 49q-12 2-18 12M78 51q-10 8-12 18" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  return s + `<g ${MIR}>${hatSVG(hat)}</g></g></svg>`;
+}
+// He turns round like a real figure and not like a sheet of paper. The head and the body keep their width, the way
+// a ball and a barrel do. The face and the badge glide across them and away round the edge, arms and legs swing in
+// towards the middle, and for half of every turn he is seen from behind.
+function spinHero(turns, dur, o = {}) {
+  const flip = $("#hero .flip"), front = flip && flip.querySelector("svg.vilmer");
+  if (!front || !front.animate || reduced) return;
+  let back = flip.querySelector(".vback");
+  if (!back) { flip.insertAdjacentHTML("beforeend", heroBackSVG()); back = flip.querySelector(".vback"); }
+  const N = Math.round(turns * 24), fr = {}, add = (key, v) => (fr[key] || (fr[key] = [])).push(v);
+  const X = (dx, sx = 1) => ({ transform: `translateX(${dx.toFixed(1)}px) scaleX(${sx.toFixed(3)})` });
+  for (let k = 0; k <= N; k++) {
+    const a = (k / N) * turns * 6.2832, c = Math.cos(a), s = Math.sin(a), q = Math.abs(s), m = Math.max(Math.abs(c), 0.28);
+    const seen = c > 0.25 ? 1 : Math.max(0, c * 4);
+    // the two pictures change places in one go, so that the scenery never shines through him
+    add("F", { opacity: c >= 0 ? 1 : 0, easing: "step-end" }); add("B", { opacity: c >= 0 ? 0 : 1, easing: "step-end" });
+    add("f.face", Object.assign(X(27 * s, Math.max(c, 0.02)), { opacity: seen })); add("f.chest", Object.assign(X(19 * s, Math.max(c, 0.02)), { opacity: seen }));
+    add("b.hair", X(-20 * s, Math.max(-c, 0.3))); add("b.cape", X(-13 * s, 0.42 + 0.58 * Math.max(-c, 0)));
+    for (const v of "fb") {
+      add(v + ".head", X(0, 1 - 0.06 * q)); add(v + ".torso", X(0, 1 - 0.13 * q)); add(v + ".arm", X(-7 * q, m)); add(v + ".armB", X(12 * q));
+      if (o.legs !== false) { add(v + ".legL", X(8 * q)); add(v + ".legR", X(-8 * q)); }
+    }
+    add("f.cape", X(0, m));
+  }
+  const run = (el, key) => { if (el) try { el.animate(fr[key], { duration: dur }); } catch (e) {} };
+  run(front, "F"); run(back, "B");
+  for (const key in fr) if (key[1] === ".") run((key[0] === "f" ? front : back).querySelector(key.slice(1)), key);
+}
+// When he turns to face the other way, the moment where he would be as thin as paper is skipped
+function thick(frames) {
+  const n = frames.length - 1, out = [];
+  frames.forEach((f, i) => {
+    out.push(Object.assign({}, f, { offset: i / n }));
+    const g = frames[i + 1];
+    if (g && (f.sx || 1) * (g.sx || 1) < 0) {
+      const mid = (k, e) => ({ x: (f.x + g.x) / 2, y: (f.y + g.y) / 2, r: ((f.r || 0) + (g.r || 0)) / 2, sx: Math.sign(k || 1) * 0.42, offset: (i + 0.5) / n + e });
+      out.push(mid(f.sx, -0.0005), mid(g.sx, 0.0005));
+    }
+  });
+  return out;
 }
 // horizontal superhero flight; variant "head" = arms back for a head smash
 function heroFlySVG(variant = "punch", over) {
@@ -3649,7 +3733,7 @@ const idleSay = (id, ms, fn) => setTimeout(() => { if (idleNow && idleNow.id ===
 const IDLES = {
   head: { ms: 1900, arm: "f" }, butt: { ms: 1900, arm: "b" }, chin: { ms: 2100, arm: "f" }, glas: { ms: 1500, arm: "f" }, ear: { ms: 1700, arm: "f" },
   watch: { ms: 1900, arm: "b" }, flex: { ms: 1700, arm: "fb" }, juggle: { ms: 1680 }, dance: { ms: 2300 }, tap: { ms: 1800 }, shoe: { ms: 1700 },
-  spin: { ms: 950 }, back: { ms: 1300 }, cape: { ms: 1300 }, nod: { ms: 1500 },
+  spin: { ms: 1250, start: () => spinHero(2, 1150) }, back: { ms: 1300 }, cape: { ms: 1300 }, nod: { ms: 1500 },
   nose: { ms: 2300, arm: "f", end() { const p = hpt(0.6, 0.3); pow(pick(["Flopp!", "Hoppsan!", "Hihi!"]), p.x + 30, p.y, "small"); } },
   wave: { ms: 1700, arm: "f", start: () => idleSay("wave", 300, () => { const p = hpt(0.8, 0.12); pow("Hej!", p.x + 20, p.y, "small"); }) },
   eat: { ms: 1900, arm: "f", start: () => idleSay("eat", 600, () => sfx.chomp()), end() { const p = hpt(0.6, 0.3); pow("Mums!", p.x + 30, p.y, "small"); } },
@@ -5110,7 +5194,7 @@ function heroDash(frames, dur, hold = 150, backDur = 380) {
       if (hit) return; hit = true; res();
       setTimeout(() => {
         try {
-          const b = hero.animate([{ transform: T(last) }, { transform: T({ x: last.x * 0.5, y: Math.min(last.y, 0) - 28, r: 0 }), offset: 0.5 }, { transform: "translate(0px,0px)" }], { duration: backDur, easing: "ease-in-out", fill: "forwards" });
+          const b = hero.animate([{ transform: T(last) }, { transform: T({ x: last.x * 0.5, y: Math.min(last.y, 0) - 28, r: 0, sx: last.sx }), offset: 0.5 }, { transform: T({ x: 0, y: 0, r: 0, sx: last.sx }) }], { duration: backDur, easing: "ease-in-out", fill: "forwards" });
           sh.animate([{ transform: `translateX(${last.x.toFixed(1)}px)` }, { transform: "translateX(0px)" }], { duration: backDur, easing: "ease-in-out", fill: "forwards" });
           b.onfinish = () => { home(); sfx.land(); puffs(W.heroX, W.feet, 3, 10, 16); };
         } catch (e) { home(); }
@@ -5118,7 +5202,7 @@ function heroDash(frames, dur, hold = 150, backDur = 380) {
       }, hold);
     };
     try {
-      const a = hero.animate(frames.map(f => ({ transform: T(f) })), { duration: dur, easing: "cubic-bezier(.4,0,.75,1)", fill: "forwards" });
+      const a = hero.animate(thick(frames).map(f => ({ transform: T(f), offset: f.offset })), { duration: dur, easing: "cubic-bezier(.4,0,.75,1)", fill: "forwards" });
       sh.animate([{ transform: "translateX(0px)" }, { transform: `translateX(${last.x.toFixed(1)}px)` }], { duration: dur, fill: "forwards" });
       a.onfinish = impact;
     } catch (e) { impact(); }
@@ -5144,7 +5228,8 @@ function mvSnurr() {
   sfx.whoosh(); setTimeout(() => sfx.whoosh(), 220 * c.k);
   const fx = hr.left - c.sc.left + hr.width * 0.82, fy = hr.top - c.sc.top + h * 0.66;
   const dx = c.tgt.x - fx - h * 0.03, dy = Math.min(0, c.tgt.y - fy);
-  return heroDash([{ x: 0, y: 0, sx: 1 }, { x: dx * 0.25, y: -h * 0.22, sx: -1 }, { x: dx * 0.5, y: -h * 0.32, sx: 1 }, { x: dx * 0.75, y: -h * 0.2 + dy * 0.5, sx: -1 }, { x: dx, y: dy, r: -18, sx: 1 }], 620 * c.k);
+  spinHero(2, 610 * c.k, { legs: false });
+  return heroDash([{ x: 0, y: 0 }, { x: dx * 0.25, y: -h * 0.22 }, { x: dx * 0.5, y: -h * 0.32 }, { x: dx * 0.75, y: -h * 0.2 + dy * 0.5 }, { x: dx, y: dy, r: -18 }], 620 * c.k);
 }
 function fartCloud(x0, y0, x1, y1, n, dur) {
   for (let i = 0; i < n; i++) {
