@@ -811,6 +811,9 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
 .vilmer .chest,.vilmer .torso{transform-origin:110px 130px}
 .vilmer.vback .cape{transform-origin:108px 100px}
 #hero .flip{transition:transform .2s linear(0,.29 49%,.71 51%,1)}
+
+/* ---------- no countdown: the clock takes up no room under the question ---------- */
+.untimed #clock{display:none}
 </style>
 </head>
 <body>
@@ -865,7 +868,7 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
   <div class="hero-big" id="startHero"></div>
   <h1 class="title">Super-Vilmer</h1>
   <div class="subtitle">och nuggetplaneterna</div>
-  <p class="lead">Följ vägarna genom galaxerna! Räkna rätt, så tar sig Super-Vilmer förbi rymdmonster, låsta dörrar och djupa raviner. Du har 40 sekunder på varje tal!</p>
+  <p class="lead">Följ vägarna genom galaxerna! Räkna rätt, så tar sig Super-Vilmer förbi rymdmonster, låsta dörrar och djupa raviner.</p>
   <button class="big-btn" id="go">Starta äventyret!</button>
   <div id="startNug"></div>
 </section>
@@ -910,11 +913,11 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
       <p><b>Delagalaxen</b> tränar division: dela lika (12 nuggets till 3 monster), hur många påsar det blir (18 nuggets med 3 i varje), att skriva division med bråkstreck, att kontrollera med gånger (12/4 = 3 och 3 · 4 = 12), tabellerna 2–10 (välj en tabell i taget på Tabellplaneten) och division med rest (14/4 = 3 rest 2).</p>
       <p><b>Flera svarsrutor:</b> en del uppgifter har två eller tre rutor. Tryck på en ruta för att skriva i den, eller tryck OK för att gå vidare till nästa. Svaret rättas när alla rutor är ifyllda.</p>
       <p><b>Uppställning:</b> talen står under varandra och svaret fylls i en siffra i taget från höger. I plus kan minnessiffran skrivas i den lilla rutan ovanför (tryck på rutan). I minus växlar man genom att trycka på siffran till vänster: den stryks, och 10 dyker upp över nästa siffra. I gånger skrivs minnessiffran i rutan bredvid, som i boken. Kladdet rättas inte, bara svaret.</p>
-      <p><b>Nötplaneten:</b> spelet räknar vilka tal som blir fel, och slut på tid räknas som fel. Nötplaneten hämtar sina tio stopp bland de tal som har flest fel, från alla galaxer. Ett tal lämnar planeten när det har blivit rätt tre gånger i rad. Planeten öppnas när minst fem tal har blivit fel. Listan sparas i den här webbläsaren.</p>
+      <p><b>Nötplaneten:</b> spelet räknar vilka tal som blir fel. Nötplaneten hämtar sina tio stopp bland de tal som har flest fel, från alla galaxer. Ett tal lämnar planeten när det har blivit rätt tre gånger i rad. Planeten öppnas när minst fem tal har blivit fel. Listan sparas i den här webbläsaren.</p>
       <div id="hardBox"></div>
       <p><b>Äventyret:</b> planeterna ligger längs en gemensam väg mot Guldplaneten, och varje planet är ett delmål. På planeten vandrar Super-Vilmer längs en stig med tio stopp: fem rymdmonster, fyra hinder (till exempel en låst dörr eller tullbom, en ravin eller slempöl, ett stenblock, isblock eller lådtorn, ett kraftfält, en laser eller ett spindelnät, en skattkista, godisautomat eller bur, en busplanet eller en sovande jätte) och sist planetens boss. Varje stopp är en uppgift, och rätt svar löser stoppet. Nästa planet låses upp när den förra är klarad. Guldplaneten öppnas när alla sju planeter i Nuggetgalaxen har tre stjärnor, och då kommer finalen som ger gulddräkten. Alla galaxer är öppna från början, och varje galax har en egen blixtrunda.</p>
-      <p><b>40 sekunder per uppgift:</b> uppgiften visas när han har stannat, och då börjar klockan räkna ner. Ett rymdmonster kryper närmare och är framme efter exakt 40 sekunder. Vid andra hinder händer något annat tokigt när tiden är slut. Tar tiden slut räknas det som ett fel. Uppgifter med två svarsrutor har 60 sekunder och uppställning 90 sekunder.</p>
-      <p><b>Fel nöts in:</b> en uppgift som blev fel (fel svar eller slut på tid) kommer direkt igen tills den blir rätt. Första gången visas en ledtråd med bild, andra gången visas svaret, som han sedan skriver in. När den har blivit rätt kommer samma uppgift tillbaka som ett extra stopp, märkt REPRIS, efter två vanliga stopp. Blir den fel igen går den ett varv till. Reprisstoppen räknas inte in i de tio.</p>
+      <p><b>Ingen tidspress:</b> uppgifterna har ingen nedräkning, så han får tänka så länge han behöver. Bara Blixtrundan går på tid: där gäller det att hinna så många som möjligt på 60 sekunder.</p>
+      <p><b>Fel nöts in:</b> en uppgift som blev fel kommer direkt igen tills den blir rätt. Första gången visas en ledtråd med bild, andra gången visas svaret, som han sedan skriver in. När den har blivit rätt kommer samma uppgift tillbaka som ett extra stopp, märkt REPRIS, efter två vanliga stopp. Blir den fel igen går den ett varv till. Reprisstoppen räknas inte in i de tio.</p>
       <p>Var femte rätt i rad blir det en MEGA-nugget. Tre stjärnor = alla rätt, två stjärnor = högst två fel. Allt sparas automatiskt i den här webbläsaren: stjärnor, nuggetpengar, köpta saker, blixtrekord och en påbörjad planet, som fortsätter där han slutade. Blixtrundan har ingen klocka per uppgift, bara de 60 sekunderna.</p>
       <p><b>Nuggetpengar:</b> alla rätt på en planet ger 10, ett fel 6, två eller tre fel 4, annars 2. En skattkista, godisautomat eller bur på vägen ger 1 extra. Kläder kostar 10, vanliga vapen 20, laservapen, bazooka och laserglasögon 30. Alla rätt ger fyrverkeri som växer för varje planet som klarats med alla rätt.</p>
       <div class="adult-btns"><button class="ghost-btn" id="toStart">Till startsidan</button><button class="ghost-btn" id="unlockBtn">Lås upp alla planeter</button><button class="ghost-btn" id="finalePreview">Visa finalen</button><button class="ghost-btn danger" id="resetBtn">Nollställ allt</button></div>
@@ -3419,6 +3422,8 @@ function spawnNext(type, extra) {
 
 
 /* ================= the clock (40 seconds, more for the longer kinds): monsters creep closer, and something silly happens when the time runs out ================= */
+// TIMED = false: the questions have no countdown, he may think for as long as he needs. Set it to true to bring the clock back.
+const TIMED = false;
 const QTIME = 40000;
 const CK = { left: 0, total: QTIME, on: false, last: 0, raf: 0, sec: -1, back: null };
 const creeps = t => t.type === "alien" || t.kind === "bus";
@@ -3441,10 +3446,9 @@ function startClock() {
   const t = S.target;
   CK.total = (S.prob && S.prob.time) || QTIME;
   CK.left = CK.total; CK.on = true; CK.sec = -1; CK.back = null;
-  t.off = 0; t.offMax = creeps(t) ? creepDist(t) : 0;
+  t.off = 0; t.offMax = TIMED && creeps(t) ? creepDist(t) : 0;
   if (t.offMax) { shiftEnc(t); t.el.classList.add("creep"); }
-  $("#clock").classList.remove("hide");
-  paintClock();
+  if (TIMED) { $("#clock").classList.remove("hide"); paintClock(); }
   S.idleAt = performance.now() + rnd(2400, 4400);
 }
 function stopClock() {
@@ -3466,12 +3470,14 @@ function clockLoop(now) {
     if (u >= 1) { CK.back = null; if (b.done) b.done(); }
   }
   if (!CK.on || S.busy || !S.prob || S.mode !== "planet" || $("#over").classList.contains("on")) return;
-  CK.left -= dt;
-  const t = S.target;
-  if (t.offMax) { t.offMax = creepDist(t); t.off = t.offMax * Math.min(1, 1 - CK.left / CK.total); shiftEnc(t); }
-  paintClock();
+  if (TIMED) {
+    CK.left -= dt;
+    const t = S.target;
+    if (t.offMax) { t.offMax = creepDist(t); t.off = t.offMax * Math.min(1, 1 - CK.left / CK.total); shiftEnc(t); }
+    paintClock();
+  }
   if (now >= S.idleAt) playIdle(now);
-  if (CK.left <= 0) onTimeout();
+  if (TIMED && CK.left <= 0) onTimeout();
 }
 
 // a miss, by a wrong answer or by the clock: it counts once per stop, and the question will come back later
@@ -6598,6 +6604,8 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Enter") { press("ok"); e.preventDefault(); }
   else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { stepBox(e.key === "ArrowLeft" ? -1 : 1); e.preventDefault(); }
 });
+
+if (!TIMED) document.documentElement.classList.add("untimed");
 
 /* ================= boot ================= */
 function boot(data) {
