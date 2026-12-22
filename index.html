@@ -814,6 +814,21 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
 
 /* ---------- no countdown: the clock takes up no room under the question ---------- */
 .untimed #clock{display:none}
+
+/* computed landscapes: the shadow under a figure also stretches away from the light */
+#heroShadow::after,.enc .shadow::after{content:"";position:absolute;pointer-events:none;display:none}
+#scene.lit-side #heroShadow::after,#scene.lit-side .enc .shadow::after{display:block;left:18%;top:-78%;width:215%;height:170%;transform:rotate(-9deg);transform-origin:12% 50%;background:radial-gradient(ellipse 86% 46% at 14% 50%,rgba(0,0,0,.46),rgba(0,0,0,0) 74%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%);mask-image:linear-gradient(90deg,transparent,#000 13%)}
+#scene.lit-back #heroShadow::after,#scene.lit-back .enc .shadow::after{display:block;left:-6%;top:-10%;width:112%;height:340%;transform:translateX(var(--sun,0%));background:radial-gradient(ellipse 48% 84% at 50% 14%,rgba(0,0,0,.42),rgba(0,0,0,0) 74%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 13%);mask-image:linear-gradient(180deg,transparent,#000 13%)}
+
+/* on the way to a planet: shown at once while its landscape is worked out */
+#arrive{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#060d18;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s ease-out}
+#arrive.on{opacity:1;pointer-events:auto;transition:none}
+#arrive b{font-family:var(--display);font-weight:400;font-size:clamp(26px,6vw,40px);color:var(--nugget);text-align:center;padding:0 20px}
+#arrive i{width:58px;height:58px;border-radius:50%;border:5px solid rgba(255,255,255,.16);border-top-color:var(--nugget);animation:arrive .8s linear infinite}
+@keyframes arrive{to{transform:rotate(360deg)}}
+
+/* on snow the words over the ground get a dark plate behind them */
+#scene.brightland #msg:not(:empty){background:rgba(8,22,40,.62);padding:4px 10px 5px;border-radius:10px;left:8px;bottom:7px}
 </style>
 </head>
 <body>
@@ -939,6 +954,8 @@ svg.vilmer.gold{filter:drop-shadow(0 0 10px rgba(255,208,77,.45))}
     </div>
   </div>
 </section>
+
+<div id="arrive" aria-hidden="true"><i></i><b id="arriveName"></b></div>
 
 <!-- PLAY -->
 <section id="play" class="screen" aria-label="Spel">
@@ -2926,12 +2943,12 @@ function hueTurn(hex, deg) {
 function themeFrom(base, deg, seed) {
   const turn = v => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? hueTurn(v, deg) : Array.isArray(v) ? v.map(turn) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, turn(x)])) : v);
   const T = turn(THEMES[base]);
-  T.seed = seed; T.liq = LIQ[base].map(c => hueTurn(c, deg));
+  T.seed = seed; T.base = base; T.liq = LIQ[base].map(c => hueTurn(c, deg));
   T.bodies = T.bodies.map(b => Object.assign({}, b, { x: 1 - b.x }));
   return T;
 }
 GALAXIES.slice(1).flatMap(g => g.planets).concat(NUT).forEach((p, i) => { THEMES[p.id] = themeFrom(p.theme[0], p.theme[1], 101 + i * 13); });
-const W = { k: 0, scroll: 0, layers: [], sky: null, fore: null, foreH: 40, tile: 900, w: 0, h: 0, G: 40, rw: 40, top: 0, feet: 0, U: 200, D: 400, stopX: 300, heroX: 80, dpr: 1, themeId: "kompis", theme: null, dirty: false };
+const W = { k: 0, scroll: 0, layers: [], sky: null, fore: null, foreH: 40, tile: 900, w: 0, h: 0, G: 40, rw: 40, top: 0, feet: 0, U: 200, D: 400, stopX: 300, heroX: 80, dpr: 1, themeId: "kompis", theme: null, dirty: false, q: 1, ms: 0 };
 const bgC = $("#bg"), bgX = bgC.getContext("2d"), fgC = $("#fgc"), fgX = fgC.getContext("2d");
 function srand(seed) { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3212,6 +3229,682 @@ function paintFore(T, R) {
   }
   return c;
 }
+/* ================= computed landscapes: height maps with real light, shadow and haze ================= */
+// A lattice of random numbers, and smooth noise that also gives its own slope (after Inigo Quilez)
+const LAT = (() => { const t = new Float32Array(65536), R = srand(90017); for (let i = 0; i < 65536; i++) t[i] = R(); return t; })();
+let nV = 0, nDX = 0, nDZ = 0;
+function noised(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10), uz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+  const x0 = ix & 255, x1 = (ix + 1) & 255, z0 = (iz & 255) << 8, z1 = ((iz + 1) & 255) << 8;
+  const a = LAT[x0 | z0], b = LAT[x1 | z0], c = LAT[x0 | z1], d = LAT[x1 | z1], k1 = b - a, k2 = c - a, k4 = a - b - c + d;
+  nDX = 30 * fx * fx * (fx * (fx - 2) + 1) * (k1 + k4 * uz);
+  nDZ = 30 * fz * fz * (fz * (fz - 2) + 1) * (k2 + k4 * ux);
+  return (nV = a + k1 * ux + k2 * uz + k4 * ux * uz);
+}
+function vn(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+  const x0 = ix & 255, x1 = (ix + 1) & 255, z0 = (iz & 255) << 8, z1 = ((iz + 1) & 255) << 8, a = LAT[x0 | z0], c = LAT[x0 | z1];
+  const t0 = a + (LAT[x1 | z0] - a) * ux, t1 = c + (LAT[x1 | z1] - c) * ux;
+  return t0 + (t1 - t0) * uz;
+}
+function fbm(x, z, oct) {
+  let a = 0, b = 0.5, s = 0;
+  for (let i = 0; i < oct; i++) { a += b * vn(x, z); s += b; b *= 0.5; const t = 1.6 * x - 1.2 * z + 3.1; z = 1.2 * x + 1.6 * z + 7.3; x = t; }
+  return a / s;
+}
+// mountains with worn valleys: each finer layer counts for less where the ground is already steep
+function terr(x, z, oct) {
+  let a = 0, b = 1, dx = 0, dz = 0;
+  for (let i = 0; i < oct; i++) { noised(x, z); dx += nDX; dz += nDZ; a += (b * nV) / (1 + dx * dx + dz * dz); b *= 0.5; const t = 1.6 * x - 1.2 * z; z = 1.2 * x + 1.6 * z; x = t; }
+  return a;
+}
+const sst = (a, b, v) => { const t = v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a); return t * t * (3 - 2 * t); };
+// colours are worked out as light (linear) and turned into screen values at the very end, with a soft shoulder for the brightest parts
+const LIN = (() => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) t[i] = Math.pow(i / 255, 2.2); return t; })();
+const TONE = (() => { const t = new Uint8Array(4097); for (let i = 0; i <= 4096; i++) { let v = (i / 2048) ** 2; if (v > 0.55) v = 0.55 + 0.45 * (1 - Math.exp(-(v - 0.55) / 0.45)); t[i] = Math.round(255 * Math.pow(v, 1 / 2.2)); } return t; })();
+const tone = v => TONE[v <= 0 ? 0 : v >= 4 ? 4096 : (Math.sqrt(v) * 2048) | 0];
+const lin = c => { const C = toRGB(c); return [LIN[Math.max(0, Math.min(255, C[0] | 0))], LIN[Math.max(0, Math.min(255, C[1] | 0))], LIN[Math.max(0, Math.min(255, C[2] | 0))]]; };
+const unlin = c => [tone(c[0]), tone(c[1]), tone(c[2])];
+const lmix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const lmul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const grey = (c, t) => { const g = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return [c[0] + (g - c[0]) * t, c[1] + (g - c[1]) * t, c[2] + (g - c[2]) * t]; };
+const POOL = {};
+function f32(key, n, zero) { let a = POOL[key]; if (!a || a.length !== n) a = POOL[key] = new Float32Array(n); else if (zero) a.fill(0); return a; }
+function rawC(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+// where the light comes from: a sun in the sky lights the land from behind, otherwise the light falls from the upper left
+function lightOf(T) {
+  const sun = T.bodies.find(b => b.k === "sun"), key = sun || T.bodies[0] || { col: "#ffffff" };
+  let d = sun ? [(sun.x - 0.5) * 1.7, 0.46, 1] : [-0.64, 0.5, -0.58];
+  const n = Math.hypot(d[0], d[1], d[2]); d = d.map(v => v / n);
+  return { d, back: !!sun, sun, col: lmul(lin(mixA("#fff4e2", key.col, sun ? 0.3 : 0.16)), sun ? 2.5 : 2.3), amb: lmul(lin(mixA(mixA(T.sky[1], T.haze, 0.25), "#7a90c8", 0.5)), sun ? 0.95 : 0.85) };
+}
+// shadows on a height map: 0 = in the light, 1 = in full shadow. inc = +1 when later rows lie farther away, -1 when they lie nearer
+function shadowMap(H, nx, nz, du, dj, L, soft, inc) {
+  const S = f32("S" + nx * nz, nx * nz, true), lx = L.d[0], ly = L.d[1], lz = L.d[2];
+  if (Math.abs(lx) > Math.abs(lz)) {
+    const drop = (du * ly) / Math.abs(lx), lead = Math.round(nx * 0.25);
+    for (let j = 0; j < nz; j++) {
+      const o = j * nx; let s = -1e9;
+      for (let k = -lead; k < nx; k++) {
+        const i = lx < 0 ? (k + nx) % nx : (2 * nx - 1 - k) % nx, hgt = H[o + i];
+        s -= drop;
+        if (hgt >= s) s = hgt; else if (k >= 0) S[o + i] = Math.min(1, (s - hgt) / soft);
+      }
+    }
+  } else {
+    const far0 = (lz > 0) === (inc > 0), step = far0 ? -1 : 1, al = Math.abs(lz);
+    let A = new Float32Array(nx).fill(-1e9), B = new Float32Array(nx);
+    for (let j = far0 ? nz - 1 : 0, n = 0; n < nz; n++, j += step) {
+      const o = j * nx;
+      if (n) {
+        const dd = Math.abs(dj[j] - dj[j - step]), drop = (dd * ly) / al, sh = (dd * lx) / al / du, si = Math.floor(sh), sf = sh - si;
+        for (let i = 0; i < nx; i++) { const a = A[(((i + si) % nx) + nx) % nx], b = A[(((i + si + 1) % nx) + nx) % nx]; B[i] = a + (b - a) * sf - drop; }
+        const t = A; A = B; B = t;
+      }
+      for (let i = 0; i < nx; i++) { const hgt = H[o + i]; if (hgt >= A[i]) A[i] = hgt; else S[o + i] = Math.min(1, (A[i] - hgt) / soft); }
+    }
+  }
+  return S;
+}
+let mR = 0, mG = 0, mB = 0;
+// one wave, as a table
+const WAVE = (() => { const t = new Float32Array(1024); for (let i = 0; i < 1024; i++) t[i] = Math.sin((i / 1024) * 6.2832); return t; })();
+// the bands of rock layers, as one repeating table
+const STR = (() => { const t = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const a = (i / 1024) * 6.2832 * 4; t[i] = Math.sin(a) + 0.5 * Math.sin(a * 2.75 + 1.3) + 0.25 * Math.sin(a * 0.25 + 0.6); } return t; })();
+// One strip of land seen from the side with some depth: o.hf gives the height at (x, depth), o.mat the colour of the ground there.
+// Drawn column by column from the front, so nearer ridges hide what lies behind them.
+function terrainLayer(o) {
+  const { tile, y0, hh, sc, yb, camY, zc, d0, d1, nz, hf, mat, L, fog } = o;
+  const nx = Math.max(64, Math.round(tile * sc)), ph = Math.max(8, Math.round(hh * sc)), du = tile / nx, N = nx * nz;
+  const H = f32("H" + N, N), dj = new Float32Array(nz), na = (nx >> 1) + 2, ma = Math.round(na * 0.18), row = new Float32Array(na + 1);
+  for (let j = 0; j < nz; j++) dj[j] = d0 + ((d1 - d0) * j) / (nz - 1);
+  // the heights, worked out for every other column; made to repeat: the last stretch fades over into what would come before the start
+  for (let j = 0; j < nz; j++) {
+    const d = dj[j], q = j * nx, na0 = nx / 2;
+    for (let a = 0; a <= na; a++) {
+      const u = a * 2 * du; let v = hf(u, d);
+      if (a >= na0 - ma) { const t = Math.min(1, (a - (na0 - ma)) / ma), wv = t * t * (3 - 2 * t); v = v * (1 - wv) + hf(u - tile, d) * wv; }
+      row[a] = v;
+    }
+    for (let i = 0; i < nx; i++) { const a = i >> 1; H[q + i] = i & 1 ? (row[a] + row[a + 1]) * 0.5 : row[a]; }
+  }
+  const S = shadowMap(H, nx, nz, du, dj, L, o.soft || 10, 1);
+  const CR = f32("R" + N, N), CG = f32("G" + N, N), CB = f32("B" + N, N), YS = f32("Y" + N, N), DA = f32("D" + N, N);
+  const lx = L.d[0], ly = L.d[1], lz = L.d[2], lc = L.col, la = L.amb, fc = fog.col, dz = (d1 - d0) / (nz - 1);
+  const aoK = o.ao || 0.03, fLo = fog.lo, fHf = fog.hf, fA = fog.a, fB = fog.b;
+  for (let j = 0; j < nz; j++) {
+    const d = dj[j], q = j * nx, qn = (j > 0 ? j - 1 : 0) * nx, qf = (j < nz - 1 ? j + 1 : nz - 1) * nx, k = zc / (zc + d), rise = camY * (1 - k);
+    const f0 = 1 - Math.exp(-(fA + (d - d0) * fB)), span = (j > 0 && j < nz - 1 ? 2 : 1) * dz;
+    for (let i = 0; i < nx; i++) {
+      const hgt = H[q + i], hl = H[q + (i ? i - 1 : nx - 1)], hr = H[q + (i < nx - 1 ? i + 1 : 0)], hn = H[qn + i], hb = H[qf + i];
+      const gx = (hr - hl) / (2 * du), gz = (hb - hn) / span, inv = 1 / Math.sqrt(gx * gx + gz * gz + 1);
+      const ndl = (-gx * lx + ly - gz * lz) * inv, dif = ndl > 0 ? ndl * (1 - S[q + i]) : 0;
+      let ao = 1 - (hl + hr + hn + hb - 4 * hgt) * aoK; ao = ao < 0.45 ? 0.45 : ao > 1.15 ? 1.15 : ao;
+      mat(hgt, inv, i * du, d);
+      const am = (0.45 + 0.55 * inv) * ao, f = f0 * (fLo + (1 - fLo) * Math.exp(-(hgt > 0 ? hgt : 0) * fHf)), sl = 1 - inv;
+      const r = mR * (lc[0] * dif + la[0] * am), g = mG * (lc[1] * dif + la[1] * am), b = mB * (lc[2] * dif + la[2] * am);
+      CR[q + i] = r + (fc[0] - r) * f; CG[q + i] = g + (fc[1] - g) * f; CB[q + i] = b + (fc[2] - b) * f;
+      YS[q + i] = (yb - y0 - rise - hgt * k) * sc; DA[q + i] = (1 - f) * (sl < 0.04 ? 0.25 : sl > 0.2 ? 1 : 0.25 + (sl - 0.04) * 4.7);
+    }
+  }
+  // layers in the rock and a fine grain are added dot by dot, so that steep faces do not smear
+  const img = new ImageData(nx, ph), D = img.data, sk = o.sk || 0.1, sa = o.sa == null ? 0.16 : o.sa, tx = o.tx || 0, tc = o.tc || 0, tk1 = sk * 0.9, tk2 = sk * 3.2, PH = new Float32Array(nx);
+  for (let i = 0; i < nx; i++) PH[i] = 7 * vn(i * du * 0.006 + 3.3, 1.7) + 2.5 * vn(i * du * 0.03 + 9.1, 4.2);
+  for (let i = 0; i < nx; i++) {
+    let ymin = ph, yp = YS[i], top = ph, tj = 0;
+    const phi = PH[i];
+    { const y = Math.max(0, Math.ceil(yp)), r = tone(CR[i]), g = tone(CG[i]), b = tone(CB[i]); for (let py = y; py < ph; py++) { const p = (py * nx + i) * 4; D[p] = r; D[p + 1] = g; D[p + 2] = b; D[p + 3] = 255; } if (y < ymin) { ymin = y; top = yp; } }
+    for (let j = 1; j < nz; j++) {
+      const q = j * nx + i, y = YS[q];
+      if (y < ymin) {
+        const ya = Math.max(0, Math.ceil(y)), r1 = CR[q], g1 = CG[q], b1 = CB[q], r0 = CR[q - nx], g0 = CG[q - nx], b0 = CB[q - nx], sp = yp - y, h1 = H[q], h0 = H[q - nx], da = DA[q];
+        for (let py = ya; py < ymin; py++) {
+          const t = sp > 0.001 ? Math.min(1, (py - y) / sp) : 0, p = (py * nx + i) * 4, hp = h1 + (h0 - h1) * t;
+          const e = 1 + da * (sa * STR[((hp * sk + phi) * 40.74) & 1023] + tx * (vn(i * du * tk1, hp * tk2 + phi) - 0.5) + (tc ? tc * (vn(i * 0.19 + 7.1, py * 0.19 + 3.3) - 0.5) : 0) + 0.14 * (LAT[(i & 255) | ((py & 255) << 8)] - 0.5));
+          D[p] = tone((r1 + (r0 - r1) * t) * e); D[p + 1] = tone((g1 + (g0 - g1) * t) * e); D[p + 2] = tone((b1 + (b0 - b1) * t) * e); D[p + 3] = 255;
+        }
+        ymin = ya; top = y; tj = j;
+      }
+      yp = y;
+    }
+    // a soft upper edge: the topmost pixel is only as solid as the land reaches into it
+    if (ymin > 0 && ymin < ph) { const q = tj * nx + i, p = ((ymin - 1) * nx + i) * 4; D[p] = tone(CR[q]); D[p + 1] = tone(CG[q]); D[p + 2] = tone(CB[q]); D[p + 3] = Math.round(255 * Math.max(0, Math.min(1, ymin - top))); }
+  }
+  const c = rawC(nx, ph); c.getContext("2d").putImageData(img, 0, 0);
+  return c;
+}
+// A globe in the sky, shaded dot by dot: cloud bands or craters, a soft edge between day and night, thin air along the rim, rings with the planet's shadow on them
+function bodyReal(X, b, T, L, sc, zen) {
+  const { w, h, top } = W, cx = b.x * w * sc, cy = b.y * top * sc, col = lin(b.col), ks = Math.min(1, 1.1 / sc);
+  let r = b.r * Math.min(w, h * 1.3) * sc;
+  if (b.k === "sun") {
+    X.save(); X.globalCompositeOperation = "lighter";
+    for (const [k, a] of [[16, 0.1], [8, 0.14], [3.6, 0.26], [1.8, 0.55]]) {
+      const g = X.createRadialGradient(cx, cy, 0, cx, cy, r * k); g.addColorStop(0, css(b.col, a)); g.addColorStop(0.3, css(b.col, a * 0.4)); g.addColorStop(1, css(b.col, 0));
+      X.fillStyle = g; X.fillRect(cx - r * k, cy - r * k, r * k * 2, r * k * 2);
+    }
+    X.restore();
+    const g = X.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, "#fff"); g.addColorStop(0.72, css(mixA(b.col, "#ffffff", 0.8))); g.addColorStop(0.94, css(mixA(b.col, "#ffffff", 0.4))); g.addColorStop(1, css(b.col, 0));
+    X.fillStyle = g; X.beginPath(); X.arc(cx, cy, r, 0, 6.283); X.fill(); return;
+  }
+  if (b.k === "station") { X.save(); X.scale(sc, sc); paintBody(X, b, w, top, h); X.restore(); return; }
+  r *= ks;
+  let lv = L.sun ? [(L.sun.x - b.x) * w, -(L.sun.y - b.y) * top, 0] : [L.d[0], L.d[1], -L.d[2]];
+  if (L.sun) lv[2] = -0.35 * Math.hypot(lv[0], lv[1]);
+  { const n = Math.hypot(lv[0], lv[1], lv[2]) || 1; lv = lv.map(v => v / n); }
+  const ext = b.ring ? 2.4 : 1.12, n = Math.ceil(r * ext) * 2 + 2, img = new ImageData(n, n), D = img.data, c0 = n / 2, sd = (b.x * 977 + b.r * 3111 + T.seed * 1.7) % 200;
+  const cA = lmix(col, [1, 1, 1], 0.5), cB = grey(lmul(col, 0.42), 0.2), cC = lmix(col, lin(T.neb[2] || T.accent), 0.55), night = lmul(lmix(zen, lin(T.sky[1]), 0.6), 0.75), air = lmix(col, [1, 1, 1], 0.35);
+  const tl = -0.22, tc = Math.cos(tl), ts = Math.sin(tl), th = -0.36, rc = Math.cos(th), rs = Math.sin(th), kq = 0.26, kz = Math.sqrt(1 - kq * kq);
+  const moon = b.k === "moon", cr = [];
+  if (moon) { const Q = srand(Math.round(sd * 100) + 5); for (let i = 0; i < 16; i++) { const a = Q() * 6.283, d = Math.sqrt(Q()) * 0.85; cr.push([Math.cos(a) * d, Math.sin(a) * d, 0.05 + Q() * Q() * 0.2]); } }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const px = (i + 0.5 - c0) / r, py = (j + 0.5 - c0) / r, r2 = px * px + py * py, p = (j * n + i) * 4;
+    let R_ = 0, G_ = 0, B_ = 0, A_ = 0;
+    if (r2 < 1.25) {
+      const rr = Math.sqrt(r2);
+      if (rr < 1) {
+        const nz = Math.sqrt(1 - r2); let nx = px, ny = -py, tr, tg, tb;
+        if (moon) {
+          const f1 = fbm(px * 2.6 + sd, py * 2.6 + sd * 0.7, 4), mare = sst(0.5, 0.62, fbm(px * 1.2 + sd + 9, py * 1.2 + 4, 3));
+          let v = (0.6 + 0.5 * f1) * (1 - 0.38 * mare);
+          for (let k = 0; k < cr.length; k++) { const c = cr[k], dx = px - c[0], dy = py - c[1], q = Math.sqrt(dx * dx + dy * dy) / c[2]; if (q < 1.4) { const gq = q < 1 ? q * 1.5 : -(1.4 - q) * 2.2, s = (gq * 0.42) / (q * c[2] + 1e-6); nx += dx * s * c[2]; ny -= dy * s * c[2]; if (q < 0.9) v *= 0.93; } }
+          tr = cA[0] * v; tg = cA[1] * v; tb = cA[2] * v;
+        } else {
+          const ax = px * tc + py * ts, ay = -px * ts + py * tc, lat = Math.asin(Math.max(-1, Math.min(1, ay))), lon = Math.asin(Math.max(-1, Math.min(1, ax / Math.sqrt(1 - ay * ay + 1e-6))));
+          const tu = fbm(lon * 2.1 + sd, lat * 8 + 3, 4), s = lat * 4.6 + (tu - 0.5) * 0.85 + 0.12 * Math.sin(lon * 2.3 + sd);
+          const t1 = vn(s * 1.15 + sd * 3, 0.37), t2 = vn(s * 4.3 + 11.5, 2.1 + sd), t = sst(0.15, 0.85, t1 * 0.72 + t2 * 0.28), k3 = sst(0.62, 0.95, vn(s * 2.2 + 40, 7.7));
+          const st = Math.exp(-(((lon - 0.35) / 0.34) ** 2 + ((lat + 0.42) / 0.13) ** 2));
+          tr = cB[0] + (cA[0] - cB[0]) * t; tg = cB[1] + (cA[1] - cB[1]) * t; tb = cB[2] + (cA[2] - cB[2]) * t;
+          tr += (cC[0] - tr) * (k3 * 0.55 + st * 0.7); tg += (cC[1] - tg) * (k3 * 0.55 + st * 0.7); tb += (cC[2] - tb) * (k3 * 0.55 + st * 0.7);
+        }
+        const nl = Math.hypot(nx, ny, nz), ndl = (nx * lv[0] + ny * lv[1] + nz * lv[2]) / nl;
+        const lit = moon ? sst(-0.03, 0.2, ndl) * (0.55 + 0.45 * Math.max(0, ndl)) : sst(-0.14, 0.42, ndl), limb = moon ? 0.82 + 0.18 * nz : 0.42 + 0.58 * Math.pow(nz, 0.55);
+        const rim = moon ? 0 : Math.pow(1 - nz, 2.6) * lit * 0.55, e = 1.55 * lit * limb;
+        R_ = tr * e + night[0] * (1 - lit) + air[0] * rim; G_ = tg * e + night[1] * (1 - lit) + air[1] * rim; B_ = tb * e + night[2] * (1 - lit) + air[2] * rim;
+        A_ = Math.min(1, (1 - rr) * r + 0.5);
+      } else if (!moon) {
+        // a thin glow of air outside the lit edge
+        const ndl = (px * lv[0] - py * lv[1]) / rr, gl = Math.exp(-(rr - 1) / 0.022) * sst(-0.2, 0.5, ndl) * 0.55;
+        R_ = air[0] * 1.3; G_ = air[1] * 1.3; B_ = air[2] * 1.3; A_ = gl;
+      }
+    }
+    if (b.ring) {
+      const qx = px * rc + py * rs, qy = -px * rs + py * rc, ra = Math.hypot(qx, qy / kq);
+      if (ra > 1.3 && ra < 2.3 && (qy > 0 || r2 >= 1)) {
+        let dn = (0.3 + 0.7 * vn(ra * 11 + sd, 0.5)) * (0.45 + 0.55 * vn(ra * 37 + 3, 1.5)) * 1.5;
+        dn *= sst(1.3, 1.38, ra) * (1 - sst(2.18, 2.3, ra)) * (1 - 0.9 * Math.exp(-(((ra - 1.86) / 0.035) ** 2)));
+        dn = Math.min(1, dn);
+        const pz = (qy / kq) * kz, t = px * lv[0] - py * lv[1] + pz * lv[2], perp = Math.sqrt(Math.max(0, ra * ra - t * t)), sh = t < 0 ? 1 - sst(0.9, 1.04, perp) : 0;
+        const e = (0.95 + 0.35 * dn) * (1 - 0.92 * sh), a = dn * 0.9, k = a * (1 - 0) ;
+        R_ = R_ * A_ * (1 - k) + cA[0] * e * k; G_ = G_ * A_ * (1 - k) + cA[1] * e * k; B_ = B_ * A_ * (1 - k) + cA[2] * e * k;
+        const na = A_ * (1 - k) + k; if (na > 0) { R_ /= na; G_ /= na; B_ /= na; } A_ = na;
+      }
+    }
+    D[p] = tone(R_); D[p + 1] = tone(G_); D[p + 2] = tone(B_); D[p + 3] = Math.round(255 * A_);
+  }
+  const c = rawC(n, n); c.getContext("2d").putImageData(img, 0, 0);
+  X.imageSmoothingEnabled = true; X.imageSmoothingQuality = "high"; X.drawImage(c, cx - n / 2 / ks, cy - n / 2 / ks, n / ks, n / ks); c.width = 0;
+}
+// The sky: air that glows towards the horizon, dust clouds, the band of the galaxy, stars of many strengths, and the globes
+function skyReal(T, R, L, fogC) {
+  const { w, h, top } = W, sc = Math.min(1.5, W.dpr), cw = Math.round(w * sc), ch = Math.round(h * sc), c = rawC(cw, ch), x = c.getContext("2d");
+  const q = 6, lw = Math.ceil(cw / q) + 1, lh = Math.ceil(ch / q) + 1, img = new ImageData(lw, lh), D = img.data;
+  const zen = lin(T.sky[0]), mid = lin(T.sky[1]), hor = lin(T.sky[2]), nb = T.neb.map(c => lin(mixA(c, "#4f6fd8", 0.45))), sx = R() * 50, sy = R() * 50, un = h / 2.1;
+  const ba = -0.34 * (T.bodies[0] && T.bodies[0].x > 0.5 ? 1 : -1), bc = Math.cos(ba), bs = Math.sin(ba), suns = T.bodies.filter(b => b.k === "sun").map(s => ({ x: s.x * w, y: s.y * top, c: lin(s.col) }));
+  let dk = 0;
+  for (let j = 0; j < lh; j++) {
+    const yy = ((j + 0.5) * q) / sc, t = Math.min(1.2, yy / top), up = 1 - Math.min(1, t);
+    const a1 = sst(0, 0.72, t), a2 = Math.pow(sst(0.5, 1.04, t), 2), gl = Math.exp(-up * 9) * 0.6, neb = sst(0.12, 0.62, up);
+    const b0 = zen[0] + (mid[0] - zen[0]) * a1, b1 = zen[1] + (mid[1] - zen[1]) * a1, b2 = zen[2] + (mid[2] - zen[2]) * a1;
+    const s0 = b0 + (hor[0] - b0) * a2 + fogC[0] * gl, s1 = b1 + (hor[1] - b1) * a2 + fogC[1] * gl, s2 = b2 + (hor[2] - b2) * a2 + fogC[2] * gl;
+    for (let i = 0; i < lw; i++) {
+      const xx = ((i + 0.5) * q) / sc, px = xx / un + sx, py = yy / un + sy;
+      let r = s0, g = s1, b = s2;
+      if (up > 0.02) {
+        const wv = fbm(px * 1.25 + 9.2, py * 1.25 + 4.1, 3), nn = fbm(px * 1.8 + wv * 2.4, py * 1.8 - wv * 1.7, 4), e = Math.pow(Math.max(0, nn - 0.53), 1.6) * 1.5 * neb * neb * sst(0.38, 0.62, vn(px * 0.45 + 5, py * 0.45 + 8));
+        if (e > 0.001) { const hu = sst(0.3, 0.7, vn(px * 0.8 + 31, py * 0.8 + 17)), ca = hu < 0.5 ? nb[0] : nb[1], cb = hu < 0.5 ? nb[1] : nb[2], tt = hu < 0.5 ? hu * 2 : hu * 2 - 1; r += (ca[0] + (cb[0] - ca[0]) * tt) * e; g += (ca[1] + (cb[1] - ca[1]) * tt) * e; b += (ca[2] + (cb[2] - ca[2]) * tt) * e; }
+        const dx = xx - w * 0.5, dy = yy - top * 0.36, by = -dx * bs + dy * bc, band = Math.exp(-((by / (top * 0.12)) ** 2)) * neb;
+        if (band > 0.01) { const bx = dx * bc + dy * bs, lane = sst(0.44, 0.6, fbm((bx / un) * 2.5 + 3, (by / un) * 6 + 8, 3)), v = band * (0.016 + 0.03 * nn) * (1 - lane * 0.8); r += v; g += v * 0.94; b += v * 0.9; }
+      }
+      for (let k = 0; k < suns.length; k++) { const s = suns[k], d = Math.hypot(xx - s.x, yy - s.y) / h, v = 0.9 * Math.exp(-((d / 0.13) ** 2)) + 0.28 / (1 + (d / 0.16) ** 2); r += s.c[0] * v; g += s.c[1] * v; b += s.c[2] * v; }
+      if (!suns.length) { const v = 0.22 * a2 * Math.exp((-xx / w) * 2.4); r += hor[0] * v; g += hor[1] * v; b += hor[2] * v; }
+      const p = (j * lw + i) * 4;
+      D[p] = 255 * Math.pow(Math.min(1, r), 0.4545) + LAT[dk++ & 65535] - 0.5; D[p + 1] = 255 * Math.pow(Math.min(1, g), 0.4545) + LAT[dk++ & 65535] - 0.5; D[p + 2] = 255 * Math.pow(Math.min(1, b), 0.4545) + LAT[dk++ & 65535] - 0.5; D[p + 3] = 255;
+    }
+  }
+  const lc = rawC(lw, lh); lc.getContext("2d").putImageData(img, 0, 0);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(lc, 0, 0, lw * q, lh * q); lc.width = 0;
+  // stars: very many faint ones, a few bright, thicker along the band and fading into the glow at the horizon
+  const ns = Math.round((w * top) / 120);
+  for (let i = 0, k = 0; i < ns && k < ns * 5; k++) {
+    const fx = R() * w, fy = R() * top * 0.97, up = 1 - fy / top, by = -(fx - w * 0.5) * bs + (fy - top * 0.36) * bc;
+    if (R() > 0.3 + 0.7 * Math.exp(-((by / (top * 0.13)) ** 2))) continue;
+    i++;
+    const m = Math.pow(R(), 7), a = (0.2 + 0.8 * m) * Math.pow(Math.min(1, up * 2.3), 1.6), s = (0.5 + m * 0.75) * sc * 0.8, tint = R();
+    const rgb = tint < 0.18 ? "255,208,170" : tint > 0.72 ? "186,212,255" : "255,250,238";
+    x.fillStyle = `rgba(${rgb},${a.toFixed(2)})`;
+    if (m > 0.55) { x.beginPath(); x.arc(fx * sc, fy * sc, s, 0, 6.283); x.fill(); } else x.fillRect(fx * sc, fy * sc, s, s);
+    if (m > 0.9) { const gr = s * 5, g = x.createRadialGradient(fx * sc, fy * sc, 0, fx * sc, fy * sc, gr); g.addColorStop(0, `rgba(${rgb},${(a * 0.3).toFixed(2)})`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(fx * sc - gr, fy * sc - gr, gr * 2, gr * 2); }
+  }
+  for (const b of T.bodies) bodyReal(x, b, T, L, sc, zen);
+  // the air near the horizon lies in front of the globes, too
+  const fg = unlin(fogC), hz = x.createLinearGradient(0, (top - h * 0.4) * sc, 0, (top + 12) * sc);
+  hz.addColorStop(0, css(fg, 0)); hz.addColorStop(0.6, css(fg, 0.12)); hz.addColorStop(1, css(fg, 0.55));
+  x.fillStyle = hz; x.fillRect(0, (top - h * 0.4) * sc, cw, (h * 0.4 + 12) * sc);
+  // fine grain, as in a photograph; it also keeps the smooth sky from breaking into bands
+  const gt = rawC(128, 128), gx = gt.getContext("2d"), gi = gx.createImageData(128, 128);
+  for (let k = 0; k < 16384; k++) { const v = LAT[(k * 7 + 13) & 65535]; gi.data[k * 4] = gi.data[k * 4 + 1] = gi.data[k * 4 + 2] = v > 0.5 ? 255 : 0; gi.data[k * 4 + 3] = Math.abs(v - 0.5) * 20; }
+  gx.putImageData(gi, 0, 0); x.fillStyle = x.createPattern(gt, "repeat"); x.fillRect(0, 0, cw, ch);
+  return c;
+}
+// The ground Super-Vilmer walks on, as a height map seen at a low angle: sand with grain, stones and rocks that cast shadows, craters, and the path
+function groundReal(T, R, L, fog, P) {
+  const { h, top, tile, G, feet, rw } = W, sc = Math.min(W.dpr, 1) * W.q, pad = Math.round(G * 0.14), y0 = top - pad, hh = h - y0, u1 = G / 130;
+  const nx = Math.round(tile * sc), ny = Math.round(hh * sc), du = tile / nx, N = nx * ny, j0 = Math.round(pad * sc);
+  const plates = !!P.plates, ripple = P.ripple || 0, swell = P.swell, grainA = P.grain, grass = !!P.grass, glint = P.glint || 0, specK = P.spec || 0, pathMix = P.pathMix, bumpK = P.bump;
+  const hy = top - 0.5 * G, camY = 1.5 * G, F = 5 * G, V = new Float32Array(ny), Z = new Float32Array(ny);
+  const vOf = row => { const y = y0 + (row + 0.5) / sc; return F * Math.log(camY / Math.max(G * 0.5, y - hy)); };
+  for (let j = 0; j < ny; j++) { V[j] = vOf(j); Z[j] = F * Math.exp(V[j] / F); }
+  const rowOf = v => Math.round((hy + camY * Math.exp(-v / F) - y0) * sc - 0.5);
+  // slow swells and patches, worked out coarsely and smoothed up
+  const qs = 4, lw = Math.ceil(nx / qs) + 2, lh = Math.ceil((ny - j0) / qs) + 2, LA = new Float32Array(lw * lh), LB = new Float32Array(lw * lh);
+  const f1 = 1 / (G * 1.5), f2 = 1 / (G * 3.4), o1 = R() * 60, o2 = R() * 60, mm = tile * 0.18;
+  for (let b = 0; b < lh; b++) {
+    const v = vOf(j0 + b * qs);
+    for (let a = 0; a < lw; a++) {
+      let u = (a * qs * du) % tile, va = fbm(u * f1 + o1, v * f1 + o2, 4), vb = fbm(u * f2 + o2, v * f2 + o1, 3);
+      if (u > tile - mm) { const t = (u - (tile - mm)) / mm, wv = t * t * (3 - 2 * t); va = va * (1 - wv) + fbm((u - tile) * f1 + o1, v * f1 + o2, 4) * wv; vb = vb * (1 - wv) + fbm((u - tile) * f2 + o2, v * f2 + o1, 3) * wv; }
+      LA[b * lw + a] = va; LB[b * lw + a] = vb;
+    }
+  }
+  const nr = mkNoise(R, tile, [3, 7, 12]), Y1 = new Float32Array(nx), Y2 = new Float32Array(nx);
+  for (let i = 0; i < nx; i++) { const px = i * du, wob = plates ? 0 : 1; Y1[i] = (feet - rw * 0.5 + nr(px) * 2.5 * wob - y0) * sc; Y2[i] = (feet + rw * 0.46 + nr(px + 40) * 3 * wob - y0) * sc; }
+  const Hg = f32("gH" + N, N, true), AL = f32("gA" + N, N).fill(1), RD = f32("gR" + N, N, true), PB = f32("gP" + N, N, true), GM = P.gemP ? f32("gM" + N, N, true) : null, eg = 2.2 * sc, eb = 9 * sc, rk1 = 0.42 / u1, rk2 = 0.8 / u1;
+  const pw = tile / Math.max(1, Math.round(tile / (rw * 1.15))), gk = 1 - (plates ? 0.92 : 0.45), edK = plates ? 0.3 : 0.9;
+  for (let j = j0; j < ny; j++) {
+    const fb = (j - j0) / qs, b0 = Math.floor(fb), tb = fb - b0, q = j * nx, vv = V[j];
+    for (let i = 0; i < nx; i++) {
+      const fa = i / qs, a0 = Math.floor(fa), ta = fa - a0, k = b0 * lw + a0;
+      const va = (LA[k] * (1 - ta) + LA[k + 1] * ta) * (1 - tb) + (LA[k + lw] * (1 - ta) + LA[k + lw + 1] * ta) * tb;
+      PB[q + i] = (LB[k] * (1 - ta) + LB[k + 1] * ta) * (1 - tb) + (LB[k + lw] * (1 - ta) + LB[k + lw + 1] * ta) * tb;
+      const e1 = j - Y1[i], e2 = j - Y2[i], gr = LAT[(((i * du * 1.5) | 0) & 255) | ((((vv * 1.5) | 0) & 255) << 8)];
+      let m = e1 < -eg || e2 > eg ? 0 : 1, edge = 0;
+      if (e1 > -eb && e1 < eb) { if (e1 < eg) m = sst(-eg, eg, e1); edge = Math.exp(-((e1 / (3 * sc)) ** 2)); }
+      else if (e2 > -eb && e2 < eb) { if (e2 > -eg) m = 1 - sst(-eg, eg, e2); edge = Math.exp(-((e2 / (3.5 * sc)) ** 2)); }
+      RD[q + i] = m;
+      let grv = 0;
+      if (plates && m > 0.02) {
+        // the road is laid in metal plates: seams across and along it, every plate a shade of its own
+        const uu = (i * du) / pw, fu = uu - Math.floor(uu), fr = e1 / (Y2[i] - Y1[i]), lane = fr > 0.67 ? 2 : fr > 0.34 ? 1 : 0;
+        if (fu < 0.03 || fu > 0.97 || Math.abs(fr - 0.34) < 0.014 || Math.abs(fr - 0.67) < 0.014) { grv = 1.3; AL[q + i] = 0.5; }
+        else AL[q + i] = 0.84 + 0.28 * LAT[((Math.floor(uu) * 37 + lane * 101 + 5) & 65535)];
+      }
+      const pbv = PB[q + i], rp = ripple && pbv > 0.47 && m < 1 ? WAVE[((i * du * rk1 + vv * rk2 + va * 26 + pbv * 30) * 162.97) & 1023] * ripple * (1 - m) * Math.min(1, (pbv - 0.47) * 7) : 0;
+      Hg[q + i] = ((va - 0.5) * swell * (1 - 0.8 * m) + (gr - 0.5) * grainA * (1 - (1 - gk) * m) - m * 1.6 - grv * m + edge * edK + rp) * u1;
+    }
+  }
+  const stamp = (cu, cv, ru, fn) => {
+    const jA = Math.max(j0, rowOf(cv + ru * 1.5)), jB = Math.min(ny - 1, rowOf(cv - ru * 1.5)), iA = Math.floor((cu - ru * 1.5) / du), iB = Math.ceil((cu + ru * 1.5) / du);
+    for (let j = jA; j <= jB; j++) { const dv = V[j] - cv; for (let ii = iA; ii <= iB; ii++) { const dq = ii * du - cu, qq = Math.sqrt(dq * dq + dv * dv) / ru; if (qq < 1.5) fn(j * nx + (((ii % nx) + nx) % nx), qq, dq, dv); } }
+  };
+  const rnd = () => j0 + 2 + Math.floor(R() * (ny - j0 - 4)), yOf = row => y0 + (row + 0.5) / sc;
+  if (P.craters) for (let k = 0, n = Math.round((tile / 105) * P.craters); k < n; k++) {
+    const row = rnd(), big = R(), ru = (16 + big * big * 70) * u1, cu = R() * tile;
+    if (Math.abs(yOf(row) - feet) < rw * 0.6 + (ru * 1.15 * camY) / Z[row]) { if (k < n * 3) n++; continue; }
+    const dep = ru * 0.15, rim = ru * 0.075;
+    stamp(cu, V[row], ru, (p, q) => { const e = Math.exp(-(((q - 1) / 0.2) ** 2)); Hg[p] += q < 1 ? rim * e - dep * (1 - Math.pow(q, 2.6)) : rim * e; AL[p] *= q < 0.92 ? 0.74 + 0.16 * q : 1 + 0.16 * e; });
+  }
+  for (let k = 0, n = Math.round(tile * P.stones); k < n; k++) {
+    const row = rnd(), cu = R() * tile, m = R(), ru = (1.1 + m * m * m * 6.5) * u1, tint = 0.7 + R() * 0.6, hgt = ru * (0.5 + R() * 0.45);
+    if (RD[row * nx + Math.min(nx - 1, Math.round(cu / du))] > 0.5 && (plates || ru > 2.6 * u1 || R() < 0.55)) continue;
+    const gem = GM && R() < P.gemP;
+    stamp(cu, V[row], ru, (p, q) => { if (q < 1) { const e = Math.sqrt(1 - q * q); Hg[p] += hgt * e * (gem ? 1.25 : 1); AL[p] += ((gem ? 1 : tint) - AL[p]) * Math.min(1, e * 2.5); if (gem) GM[p] = Math.max(GM[p], Math.min(1, e * 3)); } });
+  }
+  for (let k = 0, n = Math.round((tile / 62) * P.rocks); k < n; k++) {
+    const row = rnd(), cu = R() * tile, ru = (6 + R() * R() * 15) * u1 * (0.6 + 0.6 * (row - j0) / (ny - j0)), tint = 0.72 + R() * 0.4, sdk = R() * 90, hgt = ru * (0.75 + R() * 0.5), gemR = GM && R() < P.gemP * 0.7;
+    if (Math.abs(yOf(row) - feet) < rw * 0.6 + (ru * camY) / Z[row] + 3) continue;
+    stamp(cu, V[row], ru, (p, q, dq, dv) => {
+      const an = Math.atan2(dv, dq), q2 = q / (0.72 + 0.5 * noised(an * 1.2 + sdk, sdk * 0.37) + 0.12 * noised(an * 4 + 5, sdk));
+      if (q2 < 1) { const e = Math.pow(1 - q2 * q2, 0.6), fc = noised(dq * 0.5 / u1 + sdk, dv * 0.5 / u1) - 0.5; Hg[p] += hgt * e * (1 + fc * 0.5) + fc * ru * 0.12 * e; AL[p] += (tint * (0.9 + fc * 0.3) - AL[p]) * Math.min(1, e * 3); if (gemR) GM[p] = Math.max(GM[p], Math.min(1, e * 3) * 0.85); }
+    });
+  }
+  const S = shadowMap(Hg, nx, ny, du, V, L, 1.3 * u1, -1);
+  const CR = f32("R" + N, N, true), CG = f32("G" + N, N, true), CB = f32("B" + N, N, true);
+  const lx = L.d[0], ly = L.d[1], lz = L.d[2], lc = L.col, la = L.amb, sA = P.soilA, sB = P.soilB, pc = P.path, fc = fog.col, yv = (feet + rw * 0.55 - y0) * sc, gm = P.gem, vgk = P.vig == null ? 0.55 : P.vig;
+  // the direction halfway between the light and the eye, for the shine on gold, ice and metal
+  let hx = lx, hv = ly + 0.29, hz = lz - 0.957; { const n = Math.hypot(hx, hv, hz); hx /= n; hv /= n; hz /= n; }
+  for (let j = j0; j < ny; j++) {
+    const q = j * nx, qn = (j > j0 ? j - 1 : j) * nx, qf = (j < ny - 1 ? j + 1 : j) * nx, span = Math.max(0.01, V[j > j0 ? j - 1 : j] - V[j < ny - 1 ? j + 1 : j]);
+    const f = 1 - Math.exp(-Math.max(0, Z[j] / F - 0.6) * fog.g), vg = 1 - vgk * sst(yv, ny, j) ** 1.3, vv = V[j], jg = (j * 0.26) | 0;
+    for (let i = 0; i < nx; i++) {
+      const hgt = Hg[q + i], hl = Hg[q + (i ? i - 1 : nx - 1)], hr = Hg[q + (i < nx - 1 ? i + 1 : 0)], gx = ((hr - hl) / (2 * du)) * bumpK, gz = ((Hg[qn + i] - Hg[qf + i]) / span) * bumpK;
+      const inv = 1 / Math.sqrt(gx * gx + gz * gz + 1), ndl = (-gx * lx + ly - gz * lz) * inv, dif = ndl > 0 ? ndl * (1 - S[q + i]) : 0;
+      const pbv = PB[q + i], pb = pbv <= 0.3 ? 0 : pbv >= 0.7 ? 1 : (pbv - 0.3) * 2.5, rd = RD[q + i], m = rd * pathMix;
+      // grass has upright streaks, sand and snow an even grain
+      const g2 = grass && rd < 0.5 ? 0.76 + 0.48 * LAT[(((i * du * 1.7) | 0) & 255) | (((jg + ((i * 0.09) | 0)) & 255) << 8)] : 0.88 + 0.24 * LAT[(((i * du * 0.9 + 77) | 0) & 255) | ((((vv * 0.9 + 31) | 0) & 255) << 8)], al = AL[q + i] * g2;
+      let r = sA[0] + (sB[0] - sA[0]) * pb, g = sA[1] + (sB[1] - sA[1]) * pb, b = sA[2] + (sB[2] - sA[2]) * pb, sp = 0;
+      r += (pc[0] - r) * m; g += (pc[1] - g) * m; b += (pc[2] - b) * m;
+      if (GM) { const k = GM[q + i]; if (k > 0) { r += (gm[0] - r) * k; g += (gm[1] - g) * k; b += (gm[2] - b) * k; const nh = (-gx * hx + hv - gz * hz) * inv; if (nh > 0.8) sp = Math.pow(nh, 18) * specK * k * (1 - 0.8 * S[q + i]); } }
+      if (plates && rd > 0.5) { const nh = (-gx * hx + hv - gz * hz) * inv; if (nh > 0.6) { const n2 = nh * nh, n4 = n2 * n2; sp += n4 * n4 * nh * 0.3 * (1 - 0.7 * S[q + i]); } }
+      if (glint && dif > 0.25 && LAT[((i * 131 + j * 977) & 65535)] > 0.9965) sp += glint;
+      const am = 0.5 + 0.5 * inv, e1 = al * vg;
+      r = (r * (lc[0] * dif + la[0] * am) + lc[0] * sp) * e1; g = (g * (lc[1] * dif + la[1] * am) + lc[1] * sp) * e1; b = (b * (lc[2] * dif + la[2] * am) + lc[2] * sp) * e1;
+      CR[q + i] = r + (fc[0] - r) * f; CG[q + i] = g + (fc[1] - g) * f; CB[q + i] = b + (fc[2] - b) * f;
+    }
+  }
+  // drawn from the front row backwards, each point lifted by its height: rocks stand up and hide what lies behind them
+  const img = new ImageData(nx, ny), D = img.data, kh = 0.94 * sc;
+  for (let i = 0; i < nx; i++) {
+    let ymin = ny, yp = ny, topY = ny, tj = ny - 1;
+    for (let j = ny - 1; j >= j0; j--) {
+      const q = j * nx + i, yf = j - Hg[q] * kh, ya = Math.max(0, Math.round(yf));
+      if (ya < ymin) {
+        const wide = ymin - ya > 1 && i > 1 && i < nx - 2, many = wide && j < ny - 1, sm = wide ? 0.2 : 0, sc0 = 1 - 4 * sm;
+        let r1 = CR[q], g1 = CG[q], b1 = CB[q], r0 = r1, g0 = g1, b0 = b1;
+        if (wide) { r1 = r1 * sc0 + (CR[q - 1] + CR[q + 1] + CR[q - 2] + CR[q + 2]) * sm; g1 = g1 * sc0 + (CG[q - 1] + CG[q + 1] + CG[q - 2] + CG[q + 2]) * sm; b1 = b1 * sc0 + (CB[q - 1] + CB[q + 1] + CB[q - 2] + CB[q + 2]) * sm; r0 = r1; g0 = g1; b0 = b1; }
+        if (many) { r0 = (CR[q + nx] + CR[q + nx - 1] + CR[q + nx + 1]) / 3; g0 = (CG[q + nx] + CG[q + nx - 1] + CG[q + nx + 1]) / 3; b0 = (CB[q + nx] + CB[q + nx - 1] + CB[q + nx + 1]) / 3; }
+        const sp = Math.max(1, yp - yf);
+        if (!wide) { for (let py = ya; py < ymin; py++) { const p = (py * nx + i) * 4; D[p] = tone(r1); D[p + 1] = tone(g1); D[p + 2] = tone(b1); D[p + 3] = 255; } }
+        else
+        for (let py = ya; py < ymin; py++) { const t = many ? Math.min(1, (py - yf) / sp) : 0, p = (py * nx + i) * 4, e = wide ? 0.94 + 0.12 * LAT[((i * 7 + 3) & 255) | (((py * 5 + 1) & 255) << 8)] : 1; D[p] = tone((r1 + (r0 - r1) * t) * e); D[p + 1] = tone((g1 + (g0 - g1) * t) * e); D[p + 2] = tone((b1 + (b0 - b1) * t) * e); D[p + 3] = 255; }
+        ymin = ya; topY = yf; tj = j;
+      }
+      yp = yf;
+    }
+    if (ymin > 0) { const q = tj * nx + i, p = ((ymin - 1) * nx + i) * 4; D[p] = tone(CR[q]); D[p + 1] = tone(CG[q]); D[p + 2] = tone(CB[q]); D[p + 3] = Math.round(255 * Math.max(0, Math.min(1, ymin - topY + 0.5))); }
+  }
+  const c = rawC(nx, ny), X = c.getContext("2d"); X.putImageData(img, 0, 0);
+  if (P.plates) {
+    // strips of light along both edges of the road
+    const ac = toRGB(T.accent);
+    for (const yy of [Y1[0], Y2[0]]) {
+      X.save(); X.globalCompositeOperation = "lighter";
+      const gg = X.createLinearGradient(0, yy - 9 * sc, 0, yy + 9 * sc); gg.addColorStop(0, css(ac, 0)); gg.addColorStop(0.5, css(ac, 0.42)); gg.addColorStop(1, css(ac, 0));
+      X.fillStyle = gg; X.fillRect(0, yy - 9 * sc, nx, 18 * sc); X.restore();
+      X.fillStyle = css(mixA(ac, "#ffffff", 0.55), 0.95); X.fillRect(0, yy - 0.8 * sc, nx, 1.6 * sc);
+    }
+  }
+  if (P.grass) {
+    // tufts of grass with single blades, the far ones small and pale with haze; a few flowers
+    const tf = [], lit = lmul(P.blade, 1), fogc = fog.col, n = Math.round(tile * 0.42);
+    for (let k = 0; k < n; k++) { const row = rnd(), xx = R() * nx, on = RD[row * nx + Math.min(nx - 1, xx | 0)]; if (on > 0.5 && R() < 0.94) { R(); continue; } tf.push([row, xx, R()]); }
+    tf.sort((a, b) => a[0] - b[0]);
+    X.lineCap = "round";
+    for (const [row, xx, rr] of tf) {
+      const z = Z[row], s = (F / z) * u1 * sc * (5.5 + rr * 8), f = 1 - Math.exp(-Math.max(0, z / F - 0.6) * fog.g), vg = 1 - vgk * sst(yv, ny, row) ** 1.3, nb = 3 + ((rr * 97) | 0) % 3;
+      for (let b = 0; b < nb; b++) {
+        const q1 = LAT[(row * 31 + b * 17 + ((xx * 7) | 0)) & 65535], q2 = LAT[(row * 13 + b * 29 + ((xx * 3) | 0) + 9) & 65535], lean = (q1 - 0.35) * s * 0.8, hh2 = s * (0.6 + q2 * 0.5), e = (0.35 + 0.75 * q2) * vg;
+        const col = [lit[0] * (lc[0] * 0.5 * e + la[0] * 0.8 * vg), lit[1] * (lc[1] * 0.5 * e + la[1] * 0.8 * vg), lit[2] * (lc[2] * 0.5 * e + la[2] * 0.8 * vg)];
+        X.strokeStyle = css(unlin([col[0] + (fogc[0] - col[0]) * f, col[1] + (fogc[1] - col[1]) * f, col[2] + (fogc[2] - col[2]) * f]));
+        X.lineWidth = Math.max(0.7, s * 0.1);
+        for (const ox of xx < 30 ? [0, nx] : xx > nx - 30 ? [0, -nx] : [0]) { const x0 = xx + ox + (b - nb / 2) * s * 0.14; X.beginPath(); X.moveTo(x0, row + 1); X.quadraticCurveTo(x0 + lean * 0.25, row - hh2 * 0.6, x0 + lean, row - hh2); X.stroke(); }
+      }
+      if (rr > 0.9 && s > 3) { X.fillStyle = css(mixA(rr > 0.96 ? "#fff2a8" : "#ffffff", unlin(fogc), f * 0.8), 0.95); X.beginPath(); X.arc(xx, row - s * 0.9, Math.max(0.8, s * 0.16), 0, 6.283); X.fill(); }
+    }
+  }
+  return { c, sp: 1, y: y0, hh };
+}
+// what lies closest to the camera is dark and out of focus
+function foreReal(T, R, P, L) {
+  const { tile } = W, fh = W.foreH, [c0, x0] = mkC(tile, fh, 0.22), sc = Math.min(1.5, W.dpr), [c, x] = mkC(tile, fh, sc);
+  const n = Math.max(2, Math.round(tile / 420)), dark = unlin(lmul(P.soilB, 0.1)), lit = unlin(lmul(lmix(P.soilB, L.col, 0.12), 0.42)), side = L.d[0] < 0 ? -1 : 1;
+  for (let i = 0; i < n; i++) {
+    const s = fh * (0.45 + R() * 0.45), px = Math.max(s * 2.2, Math.min(tile - s * 2.2, (i + 0.2 + R() * 0.6) * (tile / n))), grass = P.kind === "leaf" && R() < 0.6;
+    if (grass) { x0.lineCap = "round"; x0.strokeStyle = css(dark, 0.95); for (let k = -3; k <= 3; k++) { x0.lineWidth = 4 + (3 - Math.abs(k)) * 1.5; x0.beginPath(); x0.moveTo(px + k * 5, fh + 4); x0.quadraticCurveTo(px + k * 9, fh - s * 0.6, px + k * 16, fh - s * (1 - Math.abs(k) * 0.14)); x0.stroke(); } continue; }
+    for (const [dx, ww, hh] of [[0, 1.25, 0.9], [0.95, 0.7, 0.5], [-1.1, 0.5, 0.32]]) {
+      const g = x0.createRadialGradient(px + dx * s + side * ww * s * 0.5, fh - hh * s * 0.75, s * 0.05, px + dx * s, fh, ww * s * 1.25);
+      g.addColorStop(0, css(lit, 0.97)); g.addColorStop(0.45, css(mixA(lit, dark, 0.75), 0.97)); g.addColorStop(1, css(dark, 0.97));
+      x0.fillStyle = g; x0.beginPath(); x0.ellipse(px + dx * s, fh + s * 0.12, ww * s, hh * s, 0, Math.PI, 6.283); x0.fill();
+    }
+  }
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(c0, 0, 0, tile, fh); c0.width = 0;
+  return c;
+}
+// a radio dish on three legs, lit from the same side as the land
+function dishReal(x, px, base, s, T, L, r) {
+  const left = L.d[0] < 0 ? 1 : -1, m = mixA(mixA(T.mid, "#8a8f98", 0.6), "#ffffff", 0.25), dk = mixA(m, "#000000", 0.55), hgt = s * (1.5 + r * 0.9);
+  x.lineCap = "round";
+  for (const [dx, a] of [[-0.34, 0.9], [0.34, 0.55], [0.05, 0.7]]) { x.strokeStyle = css(mixA(m, "#000000", 1 - a)); x.lineWidth = Math.max(1, s * 0.045); x.beginPath(); x.moveTo(px + dx * s, base + 3); x.lineTo(px, base - hgt); x.stroke(); }
+  x.strokeStyle = css(dk); x.lineWidth = Math.max(0.8, s * 0.025); x.beginPath(); x.moveTo(px - s * 0.2, base - hgt * 0.42); x.lineTo(px + s * 0.2, base - hgt * 0.42); x.stroke();
+  x.save(); x.translate(px, base - hgt - s * 0.08); x.rotate(-0.45 * left);
+  const g = x.createLinearGradient(-s * 0.5 * left, 0, s * 0.5 * left, 0); g.addColorStop(0, css(mixA(m, "#ffffff", 0.55))); g.addColorStop(0.5, css(m)); g.addColorStop(1, css(dk));
+  x.fillStyle = css(dk); x.beginPath(); x.ellipse(0, s * 0.05, s * 0.5, s * 0.2, 0, 0, Math.PI); x.fill();
+  x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, s * 0.5, s * 0.15, 0, 0, 6.283); x.fill();
+  x.fillStyle = css(dk, 0.55); x.beginPath(); x.ellipse(s * 0.06 * left, s * 0.02, s * 0.36, s * 0.09, 0, 0, 6.283); x.fill();
+  x.strokeStyle = css(mixA(m, "#ffffff", 0.3)); x.lineWidth = Math.max(0.8, s * 0.02); x.beginPath(); x.moveTo(-s * 0.3, 0); x.lineTo(0, -s * 0.34); x.lineTo(s * 0.3, 0); x.stroke();
+  x.fillStyle = "#ff5a4a"; x.beginPath(); x.arc(0, -s * 0.36, Math.max(1, s * 0.035), 0, 6.283); x.fill();
+  x.restore();
+  glow(x, px - Math.sin(-0.45 * left) * -s * 0.36, base - hgt - s * 0.08 - Math.cos(0.45) * s * 0.36, s * 0.3, "#ff5a4a", 0.5);
+}
+// how the land of a planet is built from its colours: desert, snow, green land, city of metal, crystal land or gold land
+function biomeOf(T) {
+  const g0 = lin(T.ground[0]), md = lin(T.mid), fr = lin(T.far), pt = lin(T.path);
+  const kind = T.snow ? "snow" : T.leaf ? "leaf" : T.tech ? "tech" : T.crystal ? "crystal" : T.craters ? "desert" : "gold";
+  const P = { kind,
+    soilA: grey(lmix(g0, pt, 0.22), 0.12), soilB: grey(lmix(g0, md, 0.55), 0.1), path: grey(lmix(pt, g0, 0.3), 0.1), pathMix: 0.82,
+    rockA: grey(lmix(g0, md, 0.3), 0.15), rockB: grey(lmul(lmix(md, fr, 0.5), 1.05), 0.12), farA: grey(lmix(md, g0, 0.35), 0.2), farB: grey(lmul(fr, 1.5), 0.15),
+    craters: 0, stones: 1.1, rocks: 1, swell: 9, grain: 0.6, bump: 1.6, ripple: 0.22,
+    farPow: 1.3, farAmp: 0.34, midPow: 1.3, midAmp: 0.135, sa: [0.13, 0.17], tx: [0.2, 0.3], tc: 0, trees: 260, farOct: 7, midOct: 6,
+    gem: null, gemP: 0, spec: 0, snow: null, caps: null, veg: null, vegB: null, blade: null, grass: 0, plates: 0, glint: 0, vig: 0.55 };
+  if (kind === "desert") P.craters = 1;
+  if (kind === "gold") { P.gem = lin("#ffcf4a"); P.gemP = 0.2; P.spec = 1.1; }
+  if (kind === "crystal") { P.gem = lmix(lin(T.crystal), [1, 1, 1], 0.35); P.gemP = 0.24; P.spec = 0.9; P.farPow = 1.6; P.farAmp = 0.31; P.trees = 200; }
+  if (kind === "snow") {
+    const sn = [0.86, 0.91, 1];
+    P.soilA = lmix(g0, sn, 0.75); P.soilB = lmix(lmix(g0, sn, 0.4), md, 0.12); P.path = lmix(sn, g0, 0.1); P.pathMix = 0.7;
+    P.rockA = grey(lmul(md, 0.75), 0.45); P.rockB = grey(lmul(fr, 0.9), 0.35); P.farA = grey(lmul(md, 0.8), 0.4); P.farB = grey(lmul(fr, 1.1), 0.3);
+    P.snow = sn; P.stones = 0.3; P.rocks = 0.6; P.swell = 15; P.grain = 0.2; P.ripple = 0.1; P.glint = 1.1; P.vig = 0.66;
+    P.gem = [0.62, 0.82, 1]; P.gemP = 0.55; P.spec = 0.9; P.farPow = 1.6; P.farAmp = 0.31; P.midPow = 1.2; P.sa = [0.04, 0.05]; P.tx = [0.12, 0.16]; P.trees = 190;
+  }
+  if (kind === "leaf") {
+    const lf = lin(T.leaf);
+    P.soilA = grey(lmix(g0, lf, 0.55), 0.08); P.soilB = lmul(lmix(g0, md, 0.45), 0.75); P.path = grey(lmix(pt, lin("#8a6a48"), 0.42), 0.12); P.pathMix = 0.9;
+    P.blade = lmix(lf, [1, 1, 0.7], 0.18); P.grass = 1; P.stones = 0.22; P.rocks = 0.45; P.swell = 11; P.grain = 0.3; P.ripple = 0; P.bump = 1.2;
+    P.veg = lmul(lmix(g0, lf, 0.35), 0.72); P.vegB = lmul(md, 0.62); P.rockA = grey(lmix(md, [0.5, 0.5, 0.48], 0.6), 0.5); P.rockB = grey(lmix(fr, [0.3, 0.3, 0.3], 0.5), 0.5);
+    P.farA = P.rockA; P.farB = P.rockB; P.caps = [0.86, 0.91, 1]; P.farPow = 1.1; P.farAmp = 0.36; P.farOct = 5; P.midOct = 5; P.midPow = 1.1; P.midAmp = 0.125; P.sa = [0.04, 0.04]; P.tx = [0.3, 0.4]; P.tc = 0.42; P.trees = 125;
+  }
+  if (kind === "tech") {
+    P.plates = 1; P.stones = 0.3; P.rocks = 0.35; P.ripple = 0; P.path = grey(lmix(pt, [0.5, 0.52, 0.58], 0.35), 0.25); P.pathMix = 0.95; P.trees = 150;
+    if (T.crystal) { P.gem = lmix(lin(T.crystal), [1, 1, 1], 0.3); P.gemP = 0.3; P.spec = 0.9; }
+  }
+  return P;
+}
+// A lumpy, lit body worked out dot by dot: boulders, gold, mushroom caps and the crowns of trees. Sizes in screen dots.
+function blobSprite(rw, rh, o, lv, L) {
+  const pad = 2, half = !!o.half, wpx = Math.ceil(rw * 2.5) + pad * 2, hpx = Math.ceil(rh * (half ? 1.4 : 2.5)) + pad * 2, img = new ImageData(wpx, hpx), D = img.data;
+  const cx = wpx / 2, cy = half ? hpx - pad - rh * 0.14 : hpx / 2, sd = o.seed || 1, lump = o.lump || 0, bump = o.bump || 0, bf = o.bf || 3, oct = o.oct || 2, e = 0.06, wr = o.wrap || 0;
+  const hx = lv[0], hy = lv[1], hz = lv[2] + 1, hn = Math.hypot(hx, hy, hz) || 1, lc = L.col, la = L.amb, em = o.em || [0, 0, 0], rmin = Math.min(rw, rh);
+  for (let j = 0; j < hpx; j++) for (let i = 0; i < wpx; i++) {
+    const px = (i + 0.5 - cx) / rw, py = (j + 0.5 - cy) / rh;
+    if (half && py > 0.14) continue;
+    const an = Math.atan2(py, px), rim = 1 + lump * (vn(an * 1.3 + sd, sd * 0.7) + 0.5 * vn(an * 3.3 + 7, sd) - 0.75), qx = px / rim, qy = py / rim, r2 = qx * qx + qy * qy;
+    if (r2 >= 1) continue;
+    const n0 = fbm(px * bf + sd, py * bf + sd * 1.3, oct);
+    let nx = qx, ny = -qy, nz = Math.sqrt(1 - r2);
+    if (bump) { const n1 = fbm((px + e) * bf + sd, py * bf + sd * 1.3, oct), n2 = fbm(px * bf + sd, (py + e) * bf + sd * 1.3, oct); nx -= ((n1 - n0) / e) * bump; ny += ((n2 - n0) / e) * bump; }
+    const nl = 1 / Math.hypot(nx, ny, nz); nx *= nl; ny *= nl; nz *= nl;
+    const ndl = nx * lv[0] + ny * lv[1] + nz * lv[2], dif = Math.max(0, (ndl + wr) / (1 + wr)), t = sst(0.3, 0.7, n0);
+    let r = o.a[0] + (o.b[0] - o.a[0]) * t, g = o.a[1] + (o.b[1] - o.a[1]) * t, b = o.a[2] + (o.b[2] - o.a[2]) * t, sp = 0;
+    if (o.spot) { const s = sst(0.68, 0.76, vn(px * o.sf + sd * 2, py * o.sf * 1.3 + sd)); r += (o.spot[0] - r) * s; g += (o.spot[1] - g) * s; b += (o.spot[2] - b) * s; }
+    const occ = half ? 0.72 + 0.28 * (1 - sst(-0.5, 0.14, py)) : 0.5 + 0.5 * (1 - sst(-0.3, 0.9, py)), am = (0.55 + 0.45 * ny) * occ;
+    if (o.spec) { const nh = (nx * hx + ny * hy + nz * hz) / hn; if (nh > 0) sp = Math.pow(nh, o.shin || 20) * o.spec * (ndl > 0 ? 1 : 0.35); }
+    const p = (j * wpx + i) * 4, gl = o.emk ? o.emk * (0.5 + 0.5 * (1 - nz)) : 0;
+    D[p] = tone(r * (lc[0] * dif + la[0] * am) + lc[0] * sp + em[0] * gl); D[p + 1] = tone(g * (lc[1] * dif + la[1] * am) + lc[1] * sp + em[1] * gl); D[p + 2] = tone(b * (lc[2] * dif + la[2] * am) + lc[2] * sp + em[2] * gl);
+    D[p + 3] = Math.round(255 * Math.min(1, (1 - Math.sqrt(r2)) * rmin * 0.7 + 0.2));
+  }
+  const c = rawC(wpx, hpx); c.getContext("2d").putImageData(img, 0, 0);
+  return { c, w: wpx, h: hpx, cx, cy, rw, rh };
+}
+// put a worked-out body on a canvas, its centre at (x, y), scaled to the radius r (canvas units)
+function putBlob(X, sp, x, y, r, flip) {
+  const k = r / sp.rw;
+  X.save(); X.translate(x, y); if (flip) X.scale(-1, 1);
+  X.imageSmoothingEnabled = true; X.imageSmoothingQuality = "high"; X.drawImage(sp.c, -sp.cx * k, -sp.cy * k, sp.w * k, sp.h * k); X.restore();
+}
+// The things that stand on the hills. E holds the planet's colours and light, a store of ready-made bodies, and the lights to switch on afterwards.
+const DECOR = {
+  rock(X, px, base, s, r, E) {
+    const sp = E.get("rock" + ((r * 2) | 0), () => blobSprite(E.u * 1.15, E.u * 0.85, { a: E.P.rockA, b: lmix(E.P.rockA, E.P.rockB, 0.45), lump: 0.42, bump: 0.5, bf: 1.9, oct: 2, seed: 3 + ((r * 2) | 0) * 9.7 }, E.lv, E.L));
+    putBlob(X, sp, px, base - s * 0.28 * (0.8 + r), s * (0.75 + r * 0.7), r > 0.5);
+    if (r > 0.35) putBlob(X, sp, px + s * (r > 0.6 ? 0.9 : -0.85), base - s * 0.1, s * 0.42, r < 0.5);
+  },
+  nuggetrock(X, px, base, s, r, E) {
+    const sp = E.get("gold" + ((r * 2) | 0), () => blobSprite(E.u * 1.1, E.u * 0.9, { a: lin("#f6bd45"), b: lin("#b06a18"), lump: 0.32, bump: 0.75, bf: 2.1, oct: 2, spec: 0.85, shin: 12, wrap: 0.15, seed: 21 + ((r * 2) | 0) * 5.3 }, E.lv, E.L));
+    putBlob(X, sp, px, base - s * 0.45 * (0.8 + r * 0.6), s * (0.85 + r * 0.6), r > 0.5);
+    if (r > 0.3) putBlob(X, sp, px + s * (r > 0.65 ? 1 : -0.95), base - s * 0.12, s * 0.4, r < 0.5);
+    E.lights.push([px, base - s * 0.6, s * 1.6, "#ffd27a", 0.14]);
+  },
+  mushroom(X, px, base, s, r, E) {
+    const T = E.T, hgt = s * (1 + r * 0.9), cy = base - hgt, left = E.lv[0] < 0;
+    const g = X.createLinearGradient(px - s * 0.13, 0, px + s * 0.13, 0), stem = mixA("#e9dfc6", T.haze, 0.2);
+    g.addColorStop(left ? 0 : 1, css(mixA(stem, "#ffffff", 0.3))); g.addColorStop(0.5, css(stem)); g.addColorStop(left ? 1 : 0, css(mixA(stem, "#000000", 0.5)));
+    X.fillStyle = g; X.beginPath(); X.moveTo(px - s * 0.14, base + 4); X.quadraticCurveTo(px - s * 0.07, base - hgt * 0.5, px - s * 0.1, cy); X.lineTo(px + s * 0.1, cy); X.quadraticCurveTo(px + s * 0.07, base - hgt * 0.5, px + s * 0.14, base + 4); X.closePath(); X.fill();
+    const cap = lin(mixA(T.neb[0], T.accent, 0.3)), sp = E.get("cap" + ((r * 2) | 0), () => blobSprite(E.u * 1.25, E.u * 0.95, { half: 1, a: lmix(cap, [1, 1, 1], 0.2), b: lmul(cap, 0.7), spot: lmix(cap, [1, 1, 1], 0.8), sf: 3.2, lump: 0.06, bump: 0.12, bf: 2, wrap: 0.3, em: lin(T.accent), emk: 0.16, spec: 0.25, shin: 14, seed: 5 + ((r * 2) | 0) * 4.1 }, E.lv, E.L));
+    X.fillStyle = css(mixA(T.neb[0], "#000000", 0.62)); X.beginPath(); X.ellipse(px, cy + s * 0.02, s * 0.56, s * 0.1, 0, 0, 6.283); X.fill();
+    putBlob(X, sp, px, cy, s * 0.62, r > 0.5);
+    E.lights.push([px, cy + s * 0.1, s * 1.5, T.accent, 0.2]);
+  },
+  tree(X, px, base, s, r, E) {
+    const T = E.T, hgt = s * (1.15 + r * 0.7), left = E.lv[0] < 0, bark = mixA(mixA(T.mid, "#3a2a1c", 0.6), "#000000", 0.25);
+    const g = X.createLinearGradient(px - s * 0.09, 0, px + s * 0.09, 0); g.addColorStop(left ? 0 : 1, css(mixA(bark, "#ffffff", 0.22))); g.addColorStop(left ? 1 : 0, css(mixA(bark, "#000000", 0.45)));
+    X.fillStyle = g; X.beginPath(); X.moveTo(px - s * 0.1, base + 4); X.lineTo(px - s * 0.05, base - hgt * 0.75); X.lineTo(px + s * 0.05, base - hgt * 0.75); X.lineTo(px + s * 0.1, base + 4); X.closePath(); X.fill();
+    X.strokeStyle = css(mixA(bark, "#000000", 0.2)); X.lineWidth = Math.max(1, s * 0.05); X.lineCap = "round";
+    X.beginPath(); X.moveTo(px, base - hgt * 0.5); X.lineTo(px - s * 0.3, base - hgt * 0.78); X.moveTo(px, base - hgt * 0.56); X.lineTo(px + s * 0.3, base - hgt * 0.8); X.stroke();
+    const lf = lin(T.leaf || T.neb[0]), mk = k => E.get("crown" + k, () => blobSprite(E.u * 0.7, E.u * 0.62, { a: lmix(lf, [1, 1, 0.75], 0.12), b: lmul(lf, 0.6), lump: 0.36, bump: 0.55, bf: 3.6, oct: 2, wrap: 0.4, seed: 11 + k * 7.3 }, E.lv, E.L));
+    for (const [dx, dy, q, k] of [[0.3, -0.82, 0.36, 1], [-0.34, -0.8, 0.36, 0], [0.02, -1.08, 0.48, 1], [-0.22, -0.7, 0.3, 0], [0.24, -0.66, 0.3, 1], [0, -0.86, 0.4, 0]])
+      putBlob(X, mk(k), px + dx * s * (0.9 + r * 0.25), base + dy * hgt, q * s * (0.95 + r * 0.3), (dx > 0) !== (r > 0.5));
+  },
+  pine(X, px, base, s, r, E) {
+    const T = E.T, hgt = s * (1.7 + r * 1), left = E.lv[0] < 0, gr = mixA(mixA(T.mid, "#17463a", 0.55), "#000000", 0.2), tiers = 7;
+    X.fillStyle = css(mixA(gr, "#2a1c12", 0.6)); X.fillRect(px - s * 0.05, base - hgt * 0.2, s * 0.1, hgt * 0.2 + 4);
+    for (let i = 0; i < tiers; i++) {
+      const t = i / (tiers - 1), y0 = base - hgt * (0.1 + t * 0.66), wd = s * (0.52 - t * 0.4) * (0.9 + 0.2 * vn(i * 1.7 + r * 9, 3)), hh = hgt * (0.3 - t * 0.08), n = 7;
+      const g = X.createLinearGradient(px - wd, 0, px + wd, 0); g.addColorStop(left ? 0 : 1, css(mixA(gr, "#bfe0c8", 0.28))); g.addColorStop(0.5, css(gr)); g.addColorStop(left ? 1 : 0, css(mixA(gr, "#000000", 0.55)));
+      X.fillStyle = g; X.beginPath(); X.moveTo(px, y0 - hh);
+      for (let k = 0; k <= n; k++) { const xx = px + wd * (1 - (2 * k) / n), dip = (k % 2 ? -0.05 : 0.07) * hh + Math.abs((2 * k) / n - 1) * hh * 0.12; X.lineTo(xx, y0 + dip); }
+      X.closePath(); X.fill();
+      if (T.snow) {
+        // snow lies on the upper side of every tier, thickest towards the light
+        X.fillStyle = css(mixA("#f2f8ff", T.haze, 0.12), 0.92); X.beginPath(); X.moveTo(px, y0 - hh);
+        X.lineTo(px + (left ? -1 : 1) * wd * 0.86, y0 - hh * 0.06); X.quadraticCurveTo(px + (left ? -1 : 1) * wd * 0.3, y0 - hh * 0.32, px + (left ? 1 : -1) * wd * 0.12, y0 - hh * 0.2);
+        X.lineTo(px + (left ? 1 : -1) * wd * 0.4, y0 - hh * 0.42); X.closePath(); X.fill();
+      }
+    }
+  },
+  crystal(X, px, base, s, r, E) {
+    const T = E.T, col = T.crystal || T.accent, left = E.lv[0] < 0, back = E.L.back;
+    const lit = mixA(col, "#ffffff", back ? 0.72 : 0.62), mid = mixA(col, "#ffffff", back ? 0.42 : 0.12), dark = mixA(col, back ? "#5a2a6a" : "#0a1830", back ? 0.35 : 0.5);
+    for (const [dx, hh, ww, tilt] of [[-0.5, 1.0, 0.2, -0.36], [0.46, 1.3, 0.22, 0.3], [-0.16, 0.7, 0.16, -0.12], [0.06, 1.9, 0.28, 0.06]]) {
+      const H = hh * s * (0.75 + r * 0.6), wd = ww * s, Hs = H * 0.8;
+      X.save(); X.translate(px + dx * s, base + 5); X.rotate(tilt);
+      const fc = (x0, x1, c0, c1) => { const g = X.createLinearGradient(0, 0, 0, -H); g.addColorStop(0, css(c1, 0.96)); g.addColorStop(0.55, css(c0, 0.93)); g.addColorStop(1, css(mixA(c0, "#ffffff", 0.45), 0.96)); X.fillStyle = g; X.beginPath(); X.moveTo(x0, 0); X.lineTo(x0, -Hs); X.lineTo(0, -H); X.lineTo(x1, -Hs); X.lineTo(x1, 0); X.closePath(); X.fill(); };
+      fc(-wd, -wd * 0.25, left ? lit : dark, left ? mid : mixA(dark, "#000000", 0.2));
+      fc(-wd * 0.25, wd * 0.45, mid, mixA(mid, dark, 0.6));
+      fc(wd * 0.45, wd, left ? dark : lit, left ? mixA(dark, "#000000", 0.2) : mid);
+      X.strokeStyle = "rgba(255,255,255,.55)"; X.lineWidth = Math.max(0.6, s * 0.012); X.beginPath(); X.moveTo(-wd * 0.25, 0); X.lineTo(-wd * 0.25, -Hs); X.lineTo(0, -H); X.lineTo(wd * 0.45, -Hs); X.lineTo(wd * 0.45, 0); X.stroke();
+      X.restore();
+    }
+    E.lights.push([px, base - s * 0.7, s * 1.7, col, back ? 0.3 : 0.2]);
+  },
+  tower(X, px, base, s, r, E) {
+    const T = E.T, w = s * (0.5 + r * 0.3), hgt = Math.min(s * (1.8 + r * 2.2), base - s * 1.1 - 6), left = E.lv[0] < 0, m = mixA(T.mid, "#7d86a8", 0.35), xs = px - w / 2, xm = px + w * (left ? 0.22 : -0.22);
+    const gA = X.createLinearGradient(0, base - hgt, 0, base); gA.addColorStop(0, css(mixA(m, "#ffffff", 0.3))); gA.addColorStop(1, css(mixA(m, "#000000", 0.25)));
+    const gB = X.createLinearGradient(0, base - hgt, 0, base); gB.addColorStop(0, css(mixA(m, "#000000", 0.4))); gB.addColorStop(1, css(mixA(m, "#000000", 0.62)));
+    // the face towards the light and the face in shadow
+    X.fillStyle = left ? gA : gB; X.fillRect(xs, base - hgt, xm - xs, hgt + 6);
+    X.fillStyle = left ? gB : gA; X.fillRect(xm, base - hgt + w * 0.08, px + w / 2 - xm, hgt + 6);
+    const step = r > 0.45; if (step) { X.fillStyle = gA; X.fillRect(px - w * 0.28, base - hgt - s * 0.32, w * 0.5, s * 0.34); }
+    X.strokeStyle = css(mixA(m, "#ffffff", 0.35)); X.lineWidth = Math.max(0.8, s * 0.03); X.beginPath(); X.moveTo(px - w * 0.03, base - hgt - (step ? s * 0.32 : 0)); X.lineTo(px - w * 0.03, base - hgt - s * 0.95); X.stroke();
+    const rows = Math.floor(hgt / (s * 0.24)), fw = Math.abs(xm - (left ? xs : px + w / 2)), fx = left ? xs : xm, cols = 3;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+      const on = (i * 7 + j * 13 + Math.floor(r * 97)) % 5 < 3;
+      if (on) E.rects.push([fx + fw * 0.12 + j * (fw * 0.3), base - hgt + s * 0.14 + i * s * 0.24, fw * 0.18, s * 0.1, (i + j) % 3 ? css(mixA(T.accent, "#ffffff", 0.3), 0.92) : "rgba(255,220,140,.95)"]);
+      else { X.fillStyle = "rgba(0,0,0,.3)"; X.fillRect(fx + fw * 0.12 + j * (fw * 0.3), base - hgt + s * 0.14 + i * s * 0.24, fw * 0.18, s * 0.1); }
+    }
+    E.lights.push([px - w * 0.03, base - hgt - s * 0.95, s * 0.32, "#ff5a4a", 0.6, 1]);
+    E.lights.push([px, base - hgt * 0.5, s * 1.5, T.accent, 0.1]);
+  },
+  stalk(X, px, base, s, r, E) {
+    const T = E.T, col = T.neb[1] || T.accent, st = mixA(T.mid, "#ffffff", 0.2);
+    for (let i = 0; i < 3; i++) {
+      const lean = (i - 1) * 0.5 + (r - 0.5) * 0.3, hgt = s * (0.9 + ((i * 37 + r * 50) % 10) / 12), tx = px + lean * hgt * 0.6, ty = base - hgt, br = s * 0.13;
+      X.strokeStyle = css(st); X.lineWidth = Math.max(1.2, s * 0.05); X.lineCap = "round"; X.beginPath(); X.moveTo(px + (i - 1) * s * 0.1, base + 4); X.quadraticCurveTo(px + lean * hgt * 0.1, base - hgt * 0.6, tx, ty); X.stroke();
+      E.rects.push([tx, ty, br, 0, col]);
+      E.lights.push([tx, ty, s * 0.7, col, 0.4]);
+    }
+  },
+  antenna(X, px, base, s, r, E) { dishReal(X, px, base, s, E.T, E.L, r); },
+};
+// the whole landscape of a planet
+function realWorld(T, R) {
+  const { w, h, top, G, tile } = W, L = lightOf(T), P = biomeOf(T), skyFog = lmul(lin(mixA(T.haze, T.sky[2], 0.42)), 0.8), fogC = lmix(lmul(grey(skyFog, 0.15), 0.7), L.amb, 0.22), dpr = W.dpr;
+  const pf = W.prof = {}, tk = (k, t) => { pf[k] = Math.round(performance.now() - t); };
+  let t0 = performance.now();
+  // the landscape of the planet before this one is let go first
+  for (const l of W.layers || []) if (l.c) l.c.width = 0;
+  if (W.sky) W.sky.width = 0; if (W.fore) W.fore.width = 0;
+  W.sky = skyReal(T, R, L, skyFog); tk("sky", t0); t0 = performance.now();
+  const hm = Math.sqrt(h * Math.min(h, w * 0.75));
+  // what the land is made of at a point: bare rock where it is steep, soil, plants or snow where it is not
+  const land = (a, b, flat, snowLine) => {
+    const veg = P.veg, vegB = P.vegB, sn = P.snow || P.caps, hasSnow = snowLine != null, sk = 1 / (hm * 0.1);
+    return (hgt, ny, x, d) => {
+      const t = vn(x * 0.011 + 5.3, d * 0.011 + hgt * 0.012), sl = 1 - ny;
+      let f = sl < 0.05 ? 0 : sl > 0.22 ? 1 : (sl - 0.05) / 0.17, fr = flat[0], fg = flat[1], fb = flat[2];
+      if (veg) { const u = vn(x * 0.05 + 1.1, d * 0.05 + 7.7); fr = veg[0] + (vegB[0] - veg[0]) * u; fg = veg[1] + (vegB[1] - veg[1]) * u; fb = veg[2] + (vegB[2] - veg[2]) * u; f = sst(0.3, 0.52, sl + (t - 0.5) * 0.3); }
+      mR = fr + (a[0] + (b[0] - a[0]) * t - fr) * f; mG = fg + (a[1] + (b[1] - a[1]) * t - fg) * f; mB = fb + (a[2] + (b[2] - a[2]) * t - fb) * f;
+      if (hasSnow) { const s = sst(-0.25, 0.25, (hgt - snowLine) * sk + (0.32 - sl) * 1.6 + (t - 0.5) * 0.6); mR += (sn[0] - mR) * s; mG += (sn[1] - mG) * s; mB += (sn[2] - mB) * s; }
+    };
+  };
+  const gf = 0.2, flat = lmix(P.soilA, P.soilB, 0.5), farFog = lmix(skyFog, fogC, 0.45), cap = (v, m) => (v < m * 0.75 ? v : m * (0.75 + 0.25 * (1 - Math.exp(-(v - m * 0.75) / (m * 0.25)))));
+  // far mountains
+  const fo = P.farOct, fp = P.farPow, fam = hm * P.farAmp, mo = P.midOct, mp = P.midPow, mam = hm * P.midAmp;
+  const fs = 1 / (hm * 0.7), ox = R() * 40, oz = R() * 40, fd = hm * 1.7;
+  const far = { tile, y0: Math.round(top - hm * 0.42), sc: Math.min(dpr, 0.85) * W.q, yb: top + 14, camY: hm * 0.12, zc: hm * 3, d0: 0, d1: fd, nz: 104, L, soft: hm * 0.012, ao: 0.035, sk: 62 / hm, sa: P.sa[0], tx: P.tx[0], tc: P.tc,
+    hf: (x, d) => cap(fam * Math.pow(terr(x * fs + ox, d * fs + oz, fo), fp) * (0.22 * sst(0, 0.32, d / fd) + 0.78 * sst(0, 1, d / fd)) * (0.62 + 0.55 * sst(0.15, 0.85, vn(x * fs * 0.42 + 3.7 + ox, d * fs * 0.22 + 0.5))), hm * 0.52),
+    mat: land(P.farA, P.farB, P.snow || P.farA, P.snow ? -hm * 0.02 : P.caps ? hm * 0.3 : null), fog: { col: farFog, a: 1.1, b: 0.75 / fd, lo: 0.5, hf: 1 / (hm * 0.2) } };
+  far.hh = top + 16 - far.y0;
+  const fc = terrainLayer(far); tk("far", t0); t0 = performance.now();
+  // nearer hills, in two parts so that things can stand between them
+  const ms = 1 / (hm * 0.42), mx = R() * 40, mz = R() * 40, md = hm * 0.95, cut = md * 0.3;
+  const hfM = (x, d) => cap(mam * Math.pow(terr(x * ms + mx, d * ms + mz, mo), mp) * (0.22 * sst(0, 0.1, d / md) + 0.78 * sst(0, 1, d / md)) * (0.62 + 0.55 * sst(0.15, 0.85, vn(x * ms * 0.4 + 1.7 + mx, d * ms * 0.3 + 2.5))), hm * 0.2);
+  const mid = { tile, y0: Math.round(top - hm * 0.47), sc: Math.min(dpr, 1) * W.q, yb: top + 16, camY: hm * 0.075, zc: hm * 1.7, nz: 0, L, soft: hm * 0.008, ao: 0.05, sk: 110 / hm, sa: P.sa[1], tx: P.tx[1], tc: P.tc, hf: hfM, mat: land(P.rockA, P.rockB, P.snow || flat, P.snow ? -hm * 0.03 : null) };
+  mid.hh = top + 18 - mid.y0;
+  const fa = 2.4 * gf, fb = 0.38 / md;
+  const back = terrainLayer(Object.assign({}, mid, { d0: cut, d1: md, nz: 60, fog: { col: fogC, a: fa + cut * fb, b: fb, lo: 0.65, hf: 1 / (hm * 0.2) } }));
+  const front = terrainLayer(Object.assign({}, mid, { d0: 0, d1: cut, nz: 28, fog: { col: fogC, a: fa, b: fb, lo: 0.65, hf: 1 / (hm * 0.2) } }));
+  tk("mid", t0); t0 = performance.now();
+  const [mc, mxx] = mkC(tile, mid.hh, mid.sc);
+  mxx.drawImage(back, 0, 0, tile, mid.hh);
+  // things that stand on the hills, veiled by the same haze as the land around them; their lamps and glows are lit afterwards
+  const [dc, dx] = mkC(tile, mid.hh, mid.sc), kc = mid.zc / (mid.zc + cut), count = Math.max(3, Math.round(tile / P.trees)), store = {};
+  const E = { T, L, P, lv: [L.d[0], L.d[1], -L.d[2]], u: Math.max(10, Math.round(hm * 0.085 * mid.sc)), lights: [], rects: [], get: (k, f) => store[k] || (store[k] = f()) };
+  const list = [];
+  for (let i = 0; i < count; i++) list.push([(i + 0.15 + R() * 0.7) * (tile / count), hm * 0.095 * (0.7 + R() * 0.7) * kc, T.deco[Math.floor(R() * T.deco.length)], R()]);
+  for (const [px, s, kind, r] of list) {
+    const base = mid.yb - mid.y0 - mid.camY * (1 - kc) - hfM(px, cut) * kc + 2;
+    wrapX(px, tile, 130, q => (DECOR[kind] || DECOR.rock)(dx, q, base, s, r, E));
+  }
+  const veil = Math.max(0, 1 - Math.exp(-(fa + cut * fb)) - 0.14);
+  dx.globalCompositeOperation = "source-atop"; dx.fillStyle = css(unlin(fogC), veil); dx.fillRect(0, 0, tile, mid.hh);
+  dx.globalCompositeOperation = "source-over";
+  for (const [x0, y0, ww, hh, col] of E.rects) {
+    if (hh) { dx.fillStyle = col; dx.fillRect(x0, y0, ww, hh); continue; }
+    const g = dx.createRadialGradient(x0 - ww * 0.3, y0 - ww * 0.3, ww * 0.1, x0, y0, ww); g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, css(mixA(col, "#ffffff", 0.45))); g.addColorStop(1, css(col));
+    dx.fillStyle = g; dx.beginPath(); dx.arc(x0, y0, ww, 0, 6.283); dx.fill();
+  }
+  for (const [x0, y0, rr, col, a, dot] of E.lights) { if (dot) { dx.fillStyle = col; dx.beginPath(); dx.arc(x0, y0, Math.max(1, rr * 0.16), 0, 6.283); dx.fill(); } glow(dx, x0, y0, rr, col, a); }
+  mxx.drawImage(dc, 0, 0, tile, mid.hh); mxx.drawImage(front, 0, 0, tile, mid.hh);
+  back.width = front.width = dc.width = 0; for (const k in store) store[k].c.width = 0;
+  tk("deco", t0); t0 = performance.now();
+  const gr = groundReal(T, R, L, { col: fogC, g: gf }, P); tk("ground", t0); t0 = performance.now();
+  W.layers = [{ c: fc, sp: 0.1, y: far.y0, hh: far.hh }, { c: mc, sp: 0.38, y: mid.y0, hh: mid.hh }, gr];
+  W.fore = foreReal(T, R, P, L); tk("fore", t0);
+  const sc = $("#scene"); sc.classList.toggle("lit-side", !L.back); sc.classList.toggle("lit-back", L.back); sc.classList.toggle("brightland", P.kind === "snow");
+  sc.style.setProperty("--sun", L.back ? (-L.d[0] * 60).toFixed(0) + "%" : "0%");
+}
 function tileDraw(x, c, off, y, hh) {
   let o = -(off % W.tile); if (o > 0) o -= W.tile;
   o = Math.round(o * W.dpr) / W.dpr;
@@ -3222,7 +3915,7 @@ function drawWorld() {
   const d = W.dpr;
   bgX.setTransform(d, 0, 0, d, 0, 0);
   bgX.drawImage(W.sky, 0, 0, W.w, W.h);
-  for (const L of W.layers) tileDraw(bgX, L.c, W.scroll * L.sp, 0, W.h);
+  for (const L of W.layers) tileDraw(bgX, L.c, W.scroll * L.sp, L.y || 0, L.hh || W.h);
   fgX.setTransform(d, 0, 0, d, 0, 0); fgX.clearRect(0, 0, W.w, W.h);
   tileDraw(fgX, W.fore, W.scroll * 1.5, W.h - W.foreH, W.foreH);
   $("#world").style.transform = `translate3d(${(-W.scroll).toFixed(1)}px,0,0)`;
@@ -3244,9 +3937,16 @@ function buildWorld(themeId, keep) {
     foreH: Math.round(Math.min(G * 1.1, Math.max(40, U * 0.42))), tile: Math.max(820, Math.ceil(w * 1.45)) });
   for (const c of [bgC, fgC]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const R = srand(T.seed);
-  W.sky = paintSky(T, R);
-  W.layers = [{ c: paintFar(T, R), sp: 0.1 }, { c: paintMid(T, R), sp: 0.38 }, { c: paintGround(T, R), sp: 1 }];
-  W.fore = paintFore(T, R);
+  const t0 = performance.now();
+  try { realWorld(T, R); }
+  catch (e) {
+    // should the computed landscape ever fail on a device, the painted one still works
+    console.error(e); const Q = srand(T.seed); sc.classList.remove("lit-side", "lit-back", "brightland");
+    W.sky = paintSky(T, Q); W.layers = [{ c: paintFar(T, Q), sp: 0.1 }, { c: paintMid(T, Q), sp: 0.38 }, { c: paintGround(T, Q), sp: 1 }]; W.fore = paintFore(T, Q);
+  }
+  W.ms = performance.now() - t0;
+  // a device that needs long for this gets a somewhat coarser landscape the next time
+  if (W.ms > 650 && W.q > 0.8) W.q = 0.78;
   const hero = $("#hero"), hw = (U * 220) / 240, hl = w * 0.04;
   Object.assign(hero.style, { height: U + "px", bottom: G - U * 0.052 + "px" });
   Object.assign($("#heroShadow").style, { left: hl + hw * 0.2 + "px", width: hw * 0.56 + "px", bottom: G - 9 + "px" });
@@ -4356,6 +5056,11 @@ function makePlan() {
   return plan;
 }
 function startPlay(mode, p) {
+  const v = $("#arrive"), run = (S.arr = (S.arr || 0) + 1);
+  $("#arriveName").textContent = p.name; v.classList.add("on");
+  requestAnimationFrame(() => setTimeout(() => { if (run !== S.arr) return; startNow(mode, p); requestAnimationFrame(() => v.classList.remove("on")); }, 30));
+}
+function startNow(mode, p) {
   clearTimers(); closeOver();
   if (mode === "planet") S.gal = p.id === "not" ? null : p.gal;
   S.run++; S.mode = mode; S.planet = p; S.fed = 0; S.mistakes = 0; S.streak = 0; S.recent = []; S.walking = false; S.prob = null; S.target = null;
